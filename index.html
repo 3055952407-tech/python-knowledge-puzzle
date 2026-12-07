@@ -271,7 +271,7 @@ h1, h2, p { margin-top: 0; }
         <div>
           <div class="eyebrow">理解结构 · 主动回忆</div>
           <h1>把知识，拼回它该有的样子。</h1>
-          <p class="subhead">关键词散落在一旁，完整的树形骨架已经铺开。请把每一块放回它的位置。</p><div class="mode-rail"><span class="mode-tag selected">▦ 关键词拼图</span><span class="mode-tag planned">↔ 连连看 <small>后续模式</small></span></div>
+          <p class="subhead">知识树从左向右展开，关键词拼块全部打乱在一旁。请把每一块放回它的位置。</p><div class="mode-rail"><span class="mode-tag selected">▦ 关键词拼图</span><span class="mode-tag planned">↔ 连连看 <small>后续模式</small></span></div>
         </div>
         <div class="challenge-controls">
           <label class="select-wrap"><span>拼图范围</span><select id="scopeSelect" aria-label="选择拼图范围"></select></label>
@@ -289,7 +289,7 @@ h1, h2, p { margin-top: 0; }
               <button class="zoom-button" id="zoomOut" aria-label="缩小">−</button>
               <span class="zoom-readout" id="zoomReadout">100%</span>
               <button class="zoom-button" id="zoomIn" aria-label="放大">＋</button>
-              <button class="button small subtle" id="zoomFit">适合窗口</button>
+              <button class="button small subtle" id="zoomFit">适合宽度</button>
             </div>
           </div>
           <div class="board-scroll" id="boardScroll">
@@ -370,6 +370,38 @@ h1, h2, p { margin-top: 0; }
     unique(tree, "node");
     return tree;
   }
+  function layoutTree(root) {
+    const SLOT_W = 110, SLOT_H = 42, LEVEL_GAP = 214, LEAF_GAP = 76, PAD_X = 86, PAD_Y = 48;
+    const positions = new Map();
+    function countLeaves(node) {
+      return node.children && node.children.length
+        ? node.children.reduce((sum, child) => sum + countLeaves(child), 0)
+        : 1;
+    }
+    const leafCount = countLeaves(root);
+    let maxDepth = 0;
+    function assign(node, start, depth) {
+      maxDepth = Math.max(maxDepth, depth);
+      let y;
+      if (!node.children || !node.children.length) y = PAD_Y + (start + .5) * LEAF_GAP;
+      else {
+        let cursor = start;
+        const childYs = [];
+        for (const child of node.children) {
+          childYs.push(assign(child, cursor, depth + 1));
+          cursor += countLeaves(child);
+        }
+        y = childYs.reduce((sum, value) => sum + value, 0) / childYs.length;
+      }
+      const x = PAD_X + SLOT_W / 2 + depth * LEVEL_GAP;
+      positions.set(node.id, { x, y, depth, node });
+      return y;
+    }
+    assign(root, 0, 0);
+    const width = Math.max(820, PAD_X * 2 + SLOT_W + maxDepth * LEVEL_GAP);
+    const height = Math.max(390, PAD_Y * 2 + leafCount * LEAF_GAP);
+    return { positions, width, height, slotW: SLOT_W, slotH: SLOT_H, leafCount, maxDepth };
+  }
   function flattenTree(tree, includeRoot = false) {
     const out = [];
     function visit(node, path, depth, indexPath) {
@@ -422,7 +454,7 @@ h1, h2, p { margin-top: 0; }
     const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
     return String(value == null ? "" : value).replace(/[&<>"']/g, character => entities[character]);
   }
-  const api = { normalizeTree, flattenTree, findNode, flattenScope, listPuzzleScopes, importLegacy, escapeHTML };
+  const api = { normalizeTree, layoutTree, flattenTree, findNode, flattenScope, listPuzzleScopes, importLegacy, escapeHTML };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.PuzzleCore = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -552,31 +584,6 @@ function chapterOptions() {
   if ([...select.options].some(option => option.value === app.scopeId)) select.value = app.scopeId;
   else { app.scopeId = "all"; select.value = "all"; }
 }
-function countLeaves(node) { return node.children.length ? node.children.reduce((sum, child) => sum + countLeaves(child), 0) : 1; }
-function buildLayout(root) {
-  const SLOT_W = 110, SLOT_H = 42, CELL = 146, ROW = 106, PAD_X = 90, PAD_Y = 40;
-  const leafCount = countLeaves(root);
-  const positions = new Map();
-  let maxDepth = 0;
-  function assign(node, start, depth) {
-    maxDepth = Math.max(maxDepth, depth);
-    const y = PAD_Y + depth * ROW;
-    let x;
-    if (!node.children.length) x = PAD_X + (start + .5) * CELL;
-    else {
-      let cursor = start;
-      const childXs = [];
-      for (const child of node.children) { childXs.push(assign(child, cursor, depth + 1)); cursor += countLeaves(child); }
-      x = childXs.reduce((sum, value) => sum + value, 0) / childXs.length;
-    }
-    positions.set(node.id, { x, y, depth, node });
-    return x;
-  }
-  assign(root, 0, 0);
-  const width = Math.max(820, PAD_X * 2 + leafCount * CELL);
-  const height = Math.max(390, PAD_Y * 2 + maxDepth * ROW + SLOT_H + 25);
-  return { positions, width, height, slotW: SLOT_W, slotH: SLOT_H, leafCount, maxDepth };
-}
 function getPlaced(scopeId = app.scopeId) {
   if (!app.placements.has(scopeId)) app.placements.set(scopeId, new Set());
   return app.placements.get(scopeId);
@@ -598,7 +605,7 @@ function renderPuzzle() {
   const selected = app.scopeId === "all" ? app.tree : Core.findNode(app.tree, app.scopeId);
   app.scopeRoot = selected || app.tree;
   app.scopeNodes = Core.flattenTree(app.scopeRoot, false);
-  app.layout = buildLayout(app.scopeRoot);
+  app.layout = Core.layoutTree(app.scopeRoot);
   ensureOrder();
   renderBoard();
   renderPieces();
@@ -615,19 +622,19 @@ function renderBoard() {
   for (const [id, pos] of positions) {
     for (const child of pos.node.children) {
       const c = positions.get(child.id); if (!c) continue;
-      const fromY = pos.y + slotH, toY = c.y, midY = fromY + (toY - fromY) * .52;
-      edges.push(`<path class="tree-edge ${getPlaced().has(child.id) ? "done" : ""}" d="M ${pos.x} ${fromY} V ${midY} H ${c.x} V ${toY}"/>`);
+      const fromX = pos.x + slotW / 2, toX = c.x - slotW / 2, midX = fromX + (toX - fromX) * .52;
+      edges.push(`<path class="tree-edge ${getPlaced().has(child.id) ? "done" : ""}" d="M ${fromX} ${pos.y} H ${midX} V ${c.y} H ${toX}"/>`);
     }
   }
   edgeSvg.innerHTML = edges.join("");
   const rootPos = positions.get(app.scopeRoot.id);
-  const rootEl = `<div class="tree-slot anchor" style="left:${rootPos.x - slotW / 2}px;top:${rootPos.y}px;width:${slotW}px;height:${slotH}px" title="当前拼图范围">${esc(app.scopeRoot.keyword)}</div>`;
+  const rootEl = `<div class="tree-slot anchor" style="left:${rootPos.x - slotW / 2}px;top:${rootPos.y - slotH / 2}px;width:${slotW}px;height:${slotH}px" title="当前拼图范围">${esc(app.scopeRoot.keyword)}</div>`;
   const placed = getPlaced();
   const slotEls = app.scopeNodes.map(node => {
     const pos = positions.get(node.id); const done = placed.has(node.id);
     const label = done ? node.keyword : "";
     const selectedClass = app.activePiece === node.id ? " selected-slot" : "";
-    return `<button class="tree-slot ${done ? "filled" : "empty"}${selectedClass}" data-slot="${esc(node.id)}" style="left:${pos.x - slotW / 2}px;top:${pos.y}px;width:${slotW}px;height:${slotH}px" aria-label="${done ? `已放置：${esc(node.keyword)}` : "空白知识节点"}" ${done ? "disabled" : ""}>${esc(label)}</button>`;
+    return `<button class="tree-slot ${done ? "filled" : "empty"}${selectedClass}" data-slot="${esc(node.id)}" style="left:${pos.x - slotW / 2}px;top:${pos.y - slotH / 2}px;width:${slotW}px;height:${slotH}px" aria-label="${done ? `已放置：${esc(node.keyword)}` : "空白知识节点"}" ${done ? "disabled" : ""}>${esc(label)}</button>`;
   });
   nodes.innerHTML = rootEl + slotEls.join("");
   $("#treeCanvas").style.width = `${Math.ceil(width * app.scale)}px`;
@@ -839,8 +846,8 @@ function centerBoardOnScopeRoot() {
   const box = $("#boardScroll");
   const root = app.layout.positions.get(app.scopeRoot.id);
   if (!root) return;
-  box.scrollLeft = Math.max(0, root.x * app.scale - box.clientWidth / 2);
-  box.scrollTop = 0;
+  box.scrollLeft = 0;
+  box.scrollTop = Math.max(0, root.y * app.scale - box.clientHeight / 2);
 }
 function selectScope(scopeId) {
   app.scopeId = scopeId; app.activePiece = null; app.landscapeVisible = false; app._completionShown = false; app.scale = .78;
@@ -856,7 +863,7 @@ function wireEvents() {
   $("#btnFlipPieces").addEventListener("click", () => { app.flipped = !app.flipped; $("#treeCanvas").classList.toggle("show-landscape", app.flipped); $("#btnFlipPieces").textContent = app.flipped ? "翻回关键词正面" : "翻看拼块背面"; renderPieces(); });
   $("#btnLandscape").addEventListener("click", () => { app.landscapeVisible = !app.landscapeVisible; $("#boardScroll").classList.toggle("landscape-mode", app.landscapeVisible); $("#btnLandscape").textContent = app.landscapeVisible ? "翻回知识树" : "翻看风景背面"; });
   $("#zoomIn").addEventListener("click", () => zoom(.12)); $("#zoomOut").addEventListener("click", () => zoom(-.12));
-  $("#zoomFit").addEventListener("click", () => { const box = $("#boardScroll"); app.scale = Math.max(.01, Math.min(1.2, Math.min((box.clientWidth - 30) / app.layout.width, (box.clientHeight - 30) / app.layout.height))); renderBoard(); });
+  $("#zoomFit").addEventListener("click", () => { const box = $("#boardScroll"); app.scale = Math.max(.01, Math.min(1.2, (box.clientWidth - 30) / app.layout.width)); renderBoard(); centerBoardOnScopeRoot(); });
   $("#btnImport").addEventListener("click", () => $("#fileInput").click());
   $("#fileInput").addEventListener("change", event => { const file = event.target.files?.[0]; if (file) importFramework(file); });
   $("#btnExport").addEventListener("click", exportFramework);
