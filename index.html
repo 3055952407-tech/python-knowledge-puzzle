@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f0">
+  <meta name="description" content="把 Python 知识关键词拼回完整知识树，并在独立知识库中查阅细节与代码示例。">
+  <title>知序 · 知识拼图</title>
+  <style>
+:root {
+  color-scheme: light;
+  --paper: #f4f5f0;
+  --surface: #fffefa;
+  --surface-soft: #f8f8f4;
+  --ink: #293b36;
+  --muted: #788680;
+  --line: #e3e8df;
+  --line-strong: #d1dbd1;
+  --green: #426f61;
+  --green-dark: #31584d;
+  --green-soft: #e9f1eb;
+  --coral: #cb816c;
+  --yellow: #f5efdf;
+  --shadow: 0 2px 8px rgba(43, 65, 56, .045), 0 16px 38px rgba(43, 65, 56, .045);
+  --radius: 20px;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html { min-width: 360px; scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid rgba(85, 133, 113, .24); outline-offset: 2px; }
+.topbar { height: 72px; padding: 0 clamp(18px, 4vw, 58px); display: flex; align-items: center; gap: clamp(24px, 5vw, 72px); border-bottom: 1px solid rgba(218, 225, 216, .78); background: rgba(250, 250, 246, .92); position: sticky; top: 0; z-index: 30; backdrop-filter: blur(14px); }
+.brand { display: inline-flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; flex: none; }
+.brand-mark { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: #e8eee7; }
+.brand-mark svg { width: 29px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.brand strong { display: block; font-size: 16px; line-height: 1.25; letter-spacing: .08em; font-weight: 730; }
+.brand small { display: block; font: 9px/1.4 var(--mono); letter-spacing: .13em; color: #98a39b; }
+.primary-nav { display: flex; align-self: stretch; align-items: center; gap: 9px; }
+.nav-item { height: 42px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; background: transparent; color: #77847d; font-size: 14px; cursor: pointer; transition: .18s ease; }
+.nav-item:hover { background: #f0f2eb; color: var(--ink); }
+.nav-item.active { color: var(--green-dark); background: var(--green-soft); font-weight: 650; }
+.nav-icon { font-size: 18px; line-height: 1; color: #7c9b8b; }
+.top-actions { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+.save-state { margin-right: 9px; font-size: 11px; color: #9aa49d; white-space: nowrap; }
+.icon-button, .avatar { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; color: #78877f; font-size: 19px; cursor: pointer; transition: .16s ease; }
+.icon-button:hover { border-color: #b4c7b9; color: var(--green); background: white; }
+.avatar { width: 34px; height: 34px; background: var(--green); border-color: var(--green); color: white; font-size: 21px; border-radius: 50%; }
+.avatar:hover { background: var(--green-dark); }
+main { padding: 36px clamp(18px, 4vw, 58px) 56px; max-width: 1800px; margin: 0 auto; }
+.view { display: none; animation: appear .25s ease both; }
+.view.active { display: block; }
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.page-head, .library-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
+.eyebrow, .section-kicker { color: #8d9c92; font: 10px/1.4 var(--mono); letter-spacing: .13em; }
+h1, h2, p { margin-top: 0; }
+.page-head h1, .library-head h1 { margin: 7px 0 7px; font-size: clamp(25px, 3vw, 34px); line-height: 1.25; letter-spacing: -.035em; font-weight: 680; }
+.subhead { margin: 0; color: #829089; font-size: 13px; line-height: 1.75; }
+.challenge-controls { display: flex; align-items: end; gap: 10px; flex: none; }
+.select-wrap { display: grid; gap: 6px; color: #8a968f; font-size: 10px; letter-spacing: .04em; }
+.select-wrap select { height: 39px; min-width: 185px; border: 1px solid var(--line); border-radius: 12px; padding: 0 34px 0 12px; background: var(--surface); color: var(--ink); font-size: 12px; cursor: pointer; }
+.button { min-height: 38px; display: inline-flex; justify-content: center; align-items: center; gap: 7px; border: 1px solid transparent; padding: 0 14px; border-radius: 11px; font-size: 12px; font-weight: 620; white-space: nowrap; cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
+.button:active, .icon-button:active, .nav-item:active { transform: translateY(1px); }
+.button.primary { background: var(--green); color: white; }
+.button.primary:hover { background: var(--green-dark); }
+.button.subtle { background: var(--surface); border-color: var(--line); color: #68776f; }
+.button.subtle:hover { border-color: #b9cbbd; color: var(--green-dark); }
+.button.small { min-height: 32px; padding: 0 11px; font-size: 11px; border-radius: 9px; }
+.card-panel { background: var(--surface); border: 1px solid rgba(223, 230, 221, .92); border-radius: var(--radius); box-shadow: var(--shadow); }
+.puzzle-layout { display: grid; grid-template-columns: minmax(0, 1fr) 344px; align-items: stretch; gap: 16px; }
+.board-panel { min-width: 0; min-height: 620px; height: min(72vh, 850px); display: flex; flex-direction: column; overflow: hidden; }
+.panel-heading { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 16px; flex: none; }
+.panel-heading h2 { margin: 4px 0 0; font-size: 16px; font-weight: 670; letter-spacing: -.02em; }
+.board-tools { display: flex; align-items: center; gap: 7px; }
+.tool-divider { height: 20px; width: 1px; margin: 0 3px; background: var(--line); }
+.zoom-button { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); background: white; color: #708077; border-radius: 9px; cursor: pointer; font-size: 17px; }
+.zoom-button:hover { color: var(--green); border-color: #b6c8ba; }
+.zoom-readout { min-width: 35px; text-align: center; font: 10px var(--mono); color: #87938c; }
+.board-scroll { position: relative; flex: 1; min-height: 0; margin: 0 10px; overflow: auto; overscroll-behavior: contain; border: 1px solid #edf0e9; border-radius: 14px; background: #fbfcf8; scrollbar-color: #d4ddd4 transparent; scrollbar-width: thin; }
+.tree-canvas { position: relative; background-color: #fbfcf8; background-repeat: no-repeat; transition: background-color .2s; }
+.tree-canvas.show-landscape { background-image: linear-gradient(rgba(249, 250, 246, .27), rgba(249, 250, 246, .27)), url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLmmajpm77kuK3nmoTnvqTlsbHjgIHmuZbmsLTlkozml6XlhYkiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2RjZTllNSIvPjxzdG9wIG9mZnNldD0iLjUzIiBzdG9wLWNvbG9yPSIjZjVlOGQzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjY2VkZGQyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0id2F0ZXIiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I4ZDRkMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc4OWQ5OSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN1biIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZjlkZmIxIiBzdG9wLW9wYWNpdHk9Ii45Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjBjODk2IiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYXplIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmN2YwZTQiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iLjY1IiBzdG9wLWNvbG9yPSIjZjdmMGU0IiBzdG9wLW9wYWNpdHk9Ii43Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjdmMGU0IiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9InVybCgjc2t5KSIvPgogIDxjaXJjbGUgY3g9IjExMTAiIGN5PSIyNzAiIHI9IjI0NSIgZmlsbD0idXJsKCNzdW4pIi8+PGNpcmNsZSBjeD0iMTExMCIgY3k9IjI3MCIgcj0iNzgiIGZpbGw9IiNmN2Q5YTciIG9wYWNpdHk9Ii43OCIvPgogIDxwYXRoIGQ9Ik0wIDQ4NSAxNzAgMzQ1bDEwNSA4OSAyMDktMjA1IDIwMyAyMjAgMTc0LTEzOCAyMDkgMTY0IDE0NS0xNDcgMTk0IDE3MSAxOTEtMTIzdjUyNEgwWiIgZmlsbD0iI2MzZDJjOCIvPgogIDxwYXRoIGQ9Im0wIDU0NyAxNzItMTIzIDExOSAxMDQgMTk3LTIzNyAxODYgMjU0IDE3My0xNzEgMTY4IDE0MCAxODAtMTY3IDE3NyAxNDggMjI4LTE2MHYzNjVIMFoiIGZpbGw9IiNhOWMwYjgiIG9wYWNpdHk9Ii44NiIvPgogIDxwYXRoIGQ9Im0wIDU4OCAxODYtMTI2IDEzNiAxMTUgMTY4LTE4OCAxODMgMjE3IDE3MS0xMjYgMTgzIDEzNyAxNzgtMTI3IDE4MCAxMTggMjE1LTE0MHYzMzJIMFoiIGZpbGw9IiM3MThmODgiLz4KICA8cGF0aCBkPSJtNDcwIDM5MSAyNy0zOCAyOCAzOC0yNS0xMFogTTEzMTAgNDA5bDI5LTQyIDMwIDQyLTI4LTEyWiBNMTgwIDQ2MmwtOC0zOCAyMyAyM1oiIGZpbGw9IiNlZWYwZTYiIG9wYWNpdHk9Ii45Ii8+CiAgPHBhdGggZD0iTTAgNTY1YzIyMC0yNSAzNjggNDQgNTg2IDE5IDE4MC0yMCAzMTEtNjAgNDkyLTIwIDE3MyAzOCAzMjQgMzggNTIyLTN2MzM5SDBaIiBmaWxsPSJ1cmwoI3dhdGVyKSIvPgogIDxwYXRoIGQ9Ik0wIDU5NGMyMjAtMjUgMzY4IDQ0IDU4NiAxOSAxODAtMjAgMzExLTYwIDQ5Mi0yMCAxNzMgMzggMzI0IDM4IDUyMi0zIiBmaWxsPSJub25lIiBzdHJva2U9IiNlZGYwZTUiIHN0cm9rZS1vcGFjaXR5PSIuNjgiIHN0cm9rZS13aWR0aD0iNiIvPgogIDxwYXRoIGQ9Ik04OTUgNTcyYzEwNCAyMCAxOTQgNDQgMjcxIDg0IDgyIDQ0IDEyNiAxMDYgMTc0IDI0NEg1NDRjOTgtMTA3IDE3NC0xNzIgMjY0LTIyMiA0NC0yNSA3OS01NiA4Ny0xMDZaIiBmaWxsPSIjZDVlM2RjIiBvcGFjaXR5PSIuODMiLz4KICA8cGF0aCBkPSJNMTAxMCA2NDVjOTggMzUgMTkyIDkwIDI2NiAyNTVINjg1Yzg4LTg0IDIwNC0xNTEgMzI1LTI1NVoiIGZpbGw9IiNiYmQ0Y2QiIG9wYWNpdHk9Ii44Ii8+CiAgPHBhdGggZD0iTTAgNzMwYzE3OC00NyAzMDQtMTIgNDMwIDE4IDEzMyAzMiAyNjAgMTUgMzg4LTIyIDEzOC00MCAyNzYtOCA0MDQgMjggMTM2IDM4IDI1MCAyOSAzNzgtMXYxNDdIMFoiIGZpbGw9IiM1ODc4NmUiLz4KICA8cGF0aCBkPSJNMCA4MTBjMTc1LTU3IDM0NC0yMCA0OTYgMjIgMTYxIDQ1IDMwMCAyNyA0NDAtMTQgMTkwLTU3IDM1MSA4IDQ4MCAyNiA3NCAxMCAxMjYgNyAxODQtOHY2NEgwWiIgZmlsbD0iIzQ2Njc1ZiIgb3BhY2l0eT0iLjkiLz4KICA8cmVjdCB5PSI0ODAiIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjIzMCIgZmlsbD0idXJsKCNoYXplKSIvPgogIDxnIGZpbGw9IiMzMTRmNDYiIG9wYWNpdHk9Ii44Ij4KICAgIDxwYXRoIGQ9Im0xMTggNzYwIDIyLTgwIDIzIDgwaC0xNHY1NmgtMTd2LTU2WiBNMjA1IDc5MGwxNy02NCAyMCA2NGgtMTJ2NDdoLTE0di00N1ogTTE0MzAgNzYwbDI0LTkxIDI2IDkxaC0xN3Y3N2gtMTd2LTc3WiBNMTUxMCA3ODdsMTctNjYgMjAgNjZoLTEydjUwaC0xNXYtNTBaIi8+CiAgPC9nPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyZWFkYyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSI+CiAgICA8cGF0aCBkPSJNNzAwIDcwNmgxMTAgTTg4NSA3NTBoMTYwIE01MjAgNzc5aDEzMCBNMTA4MCA2OTRoOTAgTTc1MCA4MjdoMjIwIi8+CiAgPC9nPgo8L3N2Zz4NCg=='); }
+.tree-edges, .tree-nodes { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+.tree-edges { overflow: visible; pointer-events: none; }
+.tree-edge { fill: none; stroke: #d4ded5; stroke-width: 1.7; vector-effect: non-scaling-stroke; }
+.tree-edge.done { stroke: #88aa96; stroke-width: 2.2; }
+.tree-nodes { pointer-events: none; }
+.tree-slot { position: absolute; display: grid; place-items: center; width: 110px; height: 42px; padding: 0 7px; border: 1px dashed #cbd7ce; border-radius: 12px 18px 12px 18px; background: rgba(255, 254, 250, .92); color: #51665b; font-size: 10px; line-height: 1.3; font-weight: 630; text-align: center; overflow-wrap: anywhere; pointer-events: auto; transition: .18s ease; }
+.tree-slot.empty { cursor: pointer; color: #cad4cc; background: rgba(255, 254, 250, .64); }
+.tree-slot.empty::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #d5ded6; }
+.tree-slot.empty:hover, .tree-slot.empty.drop-hover { background: #eef4ed; border-color: #82a48f; transform: scale(1.045); }
+.tree-slot.filled { border-style: solid; border-color: #b8cdbc; background: #edf4ec; }
+.tree-slot.filled.just-placed { animation: settle .3s ease both; }
+.tree-slot.selected-slot { outline: 2px solid #8cad98; outline-offset: 3px; }
+.tree-slot.anchor { border: 0; background: #e8efe8; color: #547061; font-size: 11px; font-weight: 700; border-radius: 14px; }
+@keyframes settle { 0% { transform: scale(.92); } 70% { transform: scale(1.055); } 100% { transform: scale(1); } }
+.board-footer { min-height: 40px; padding: 0 19px; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #96a198; font-size: 10px; }
+.legend-dot { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #a8c3ad; vertical-align: middle; }
+#boardProgress { color: #6e8d7b; font-weight: 600; }
+.board-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 28px; color: #8b9890; font-size: 13px; text-align: center; }
+.tray-panel { min-height: 620px; height: min(72vh, 850px); display: flex; flex-direction: column; overflow: hidden; }
+.tray-heading { padding-bottom: 9px; }
+.count-pill { vertical-align: 2px; display: inline-grid; place-items: center; min-width: 23px; height: 21px; margin-left: 3px; padding: 0 6px; border-radius: 99px; background: #eff2ec; color: #8a988d; font: 10px var(--mono); }
+.tray-intro { margin: 0 19px 12px; color: #93a098; font-size: 10px; line-height: 1.65; }
+.piece-search, .library-search { min-height: 36px; margin: 0 16px 12px; padding: 0 10px; display: flex; align-items: center; gap: 8px; border: 1px solid #e8ece5; border-radius: 10px; background: #fafbf7; color: #9aa59e; }
+.piece-search span, .library-search span { font-size: 17px; }
+.piece-search input, .library-search input { width: 100%; min-width: 0; padding: 7px 0; outline: none; border: 0; background: transparent; color: var(--ink); font-size: 11px; }
+.piece-search input::placeholder, .library-search input::placeholder { color: #aab3ad; }
+.piece-grid { padding: 2px 14px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 8px; overflow: auto; flex: 1; scrollbar-color: #d4ddd4 transparent; scrollbar-width: thin; }
+.piece { position: relative; min-width: 0; height: 62px; perspective: 600px; cursor: grab; user-select: none; }
+.piece:active { cursor: grabbing; }
+.piece-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2,.72,.2,1); }
+.piece.flipped .piece-inner { transform: rotateY(180deg); }
+.piece-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px; border: 1px solid #e5eae2; border-radius: 12px 16px 12px 16px; backface-visibility: hidden; overflow: hidden; color: #56665e; background: #fff; font-size: 10px; line-height: 1.45; font-weight: 620; text-align: center; }
+.piece:hover .piece-front { border-color: #bdcec0; box-shadow: 0 4px 12px rgba(56, 86, 69, .07); transform: translateY(-1px); }
+.piece-front::before { content: ""; position: absolute; top: 7px; left: 7px; width: 5px; height: 5px; border-radius: 50%; background: #c4d7c8; }
+.piece.selected .piece-front { border: 2px solid #769b83; background: #f3f7f1; color: #3d5e4c; }
+.piece-back { transform: rotateY(180deg); background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLmmajpm77kuK3nmoTnvqTlsbHjgIHmuZbmsLTlkozml6XlhYkiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2RjZTllNSIvPjxzdG9wIG9mZnNldD0iLjUzIiBzdG9wLWNvbG9yPSIjZjVlOGQzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjY2VkZGQyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0id2F0ZXIiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I4ZDRkMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc4OWQ5OSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN1biIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZjlkZmIxIiBzdG9wLW9wYWNpdHk9Ii45Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjBjODk2IiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYXplIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmN2YwZTQiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iLjY1IiBzdG9wLWNvbG9yPSIjZjdmMGU0IiBzdG9wLW9wYWNpdHk9Ii43Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjdmMGU0IiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9InVybCgjc2t5KSIvPgogIDxjaXJjbGUgY3g9IjExMTAiIGN5PSIyNzAiIHI9IjI0NSIgZmlsbD0idXJsKCNzdW4pIi8+PGNpcmNsZSBjeD0iMTExMCIgY3k9IjI3MCIgcj0iNzgiIGZpbGw9IiNmN2Q5YTciIG9wYWNpdHk9Ii43OCIvPgogIDxwYXRoIGQ9Ik0wIDQ4NSAxNzAgMzQ1bDEwNSA4OSAyMDktMjA1IDIwMyAyMjAgMTc0LTEzOCAyMDkgMTY0IDE0NS0xNDcgMTk0IDE3MSAxOTEtMTIzdjUyNEgwWiIgZmlsbD0iI2MzZDJjOCIvPgogIDxwYXRoIGQ9Im0wIDU0NyAxNzItMTIzIDExOSAxMDQgMTk3LTIzNyAxODYgMjU0IDE3My0xNzEgMTY4IDE0MCAxODAtMTY3IDE3NyAxNDggMjI4LTE2MHYzNjVIMFoiIGZpbGw9IiNhOWMwYjgiIG9wYWNpdHk9Ii44NiIvPgogIDxwYXRoIGQ9Im0wIDU4OCAxODYtMTI2IDEzNiAxMTUgMTY4LTE4OCAxODMgMjE3IDE3MS0xMjYgMTgzIDEzNyAxNzgtMTI3IDE4MCAxMTggMjE1LTE0MHYzMzJIMFoiIGZpbGw9IiM3MThmODgiLz4KICA8cGF0aCBkPSJtNDcwIDM5MSAyNy0zOCAyOCAzOC0yNS0xMFogTTEzMTAgNDA5bDI5LTQyIDMwIDQyLTI4LTEyWiBNMTgwIDQ2MmwtOC0zOCAyMyAyM1oiIGZpbGw9IiNlZWYwZTYiIG9wYWNpdHk9Ii45Ii8+CiAgPHBhdGggZD0iTTAgNTY1YzIyMC0yNSAzNjggNDQgNTg2IDE5IDE4MC0yMCAzMTEtNjAgNDkyLTIwIDE3MyAzOCAzMjQgMzggNTIyLTN2MzM5SDBaIiBmaWxsPSJ1cmwoI3dhdGVyKSIvPgogIDxwYXRoIGQ9Ik0wIDU5NGMyMjAtMjUgMzY4IDQ0IDU4NiAxOSAxODAtMjAgMzExLTYwIDQ5Mi0yMCAxNzMgMzggMzI0IDM4IDUyMi0zIiBmaWxsPSJub25lIiBzdHJva2U9IiNlZGYwZTUiIHN0cm9rZS1vcGFjaXR5PSIuNjgiIHN0cm9rZS13aWR0aD0iNiIvPgogIDxwYXRoIGQ9Ik04OTUgNTcyYzEwNCAyMCAxOTQgNDQgMjcxIDg0IDgyIDQ0IDEyNiAxMDYgMTc0IDI0NEg1NDRjOTgtMTA3IDE3NC0xNzIgMjY0LTIyMiA0NC0yNSA3OS01NiA4Ny0xMDZaIiBmaWxsPSIjZDVlM2RjIiBvcGFjaXR5PSIuODMiLz4KICA8cGF0aCBkPSJNMTAxMCA2NDVjOTggMzUgMTkyIDkwIDI2NiAyNTVINjg1Yzg4LTg0IDIwNC0xNTEgMzI1LTI1NVoiIGZpbGw9IiNiYmQ0Y2QiIG9wYWNpdHk9Ii44Ii8+CiAgPHBhdGggZD0iTTAgNzMwYzE3OC00NyAzMDQtMTIgNDMwIDE4IDEzMyAzMiAyNjAgMTUgMzg4LTIyIDEzOC00MCAyNzYtOCA0MDQgMjggMTM2IDM4IDI1MCAyOSAzNzgtMXYxNDdIMFoiIGZpbGw9IiM1ODc4NmUiLz4KICA8cGF0aCBkPSJNMCA4MTBjMTc1LTU3IDM0NC0yMCA0OTYgMjIgMTYxIDQ1IDMwMCAyNyA0NDAtMTQgMTkwLTU3IDM1MSA4IDQ4MCAyNiA3NCAxMCAxMjYgNyAxODQtOHY2NEgwWiIgZmlsbD0iIzQ2Njc1ZiIgb3BhY2l0eT0iLjkiLz4KICA8cmVjdCB5PSI0ODAiIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjIzMCIgZmlsbD0idXJsKCNoYXplKSIvPgogIDxnIGZpbGw9IiMzMTRmNDYiIG9wYWNpdHk9Ii44Ij4KICAgIDxwYXRoIGQ9Im0xMTggNzYwIDIyLTgwIDIzIDgwaC0xNHY1NmgtMTd2LTU2WiBNMjA1IDc5MGwxNy02NCAyMCA2NGgtMTJ2NDdoLTE0di00N1ogTTE0MzAgNzYwbDI0LTkxIDI2IDkxaC0xN3Y3N2gtMTd2LTc3WiBNMTUxMCA3ODdsMTctNjYgMjAgNjZoLTEydjUwaC0xNXYtNTBaIi8+CiAgPC9nPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyZWFkYyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSI+CiAgICA8cGF0aCBkPSJNNzAwIDcwNmgxMTAgTTg4NSA3NTBoMTYwIE01MjAgNzc5aDEzMCBNMTA4MCA2OTRoOTAgTTc1MCA4MjdoMjIwIi8+CiAgPC9nPgo8L3N2Zz4NCg=='); background-repeat: no-repeat; background-color: #e5ebe2; color: transparent; border-color: rgba(255,255,255,.7); }
+.piece-back::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.17); }
+.piece.dragging { opacity: .4; }
+.piece-grid-empty { grid-column: 1 / -1; padding: 30px 15px; color: #a1aaa3; font-size: 11px; text-align: center; }
+.tray-bottom { min-height: 43px; padding: 0 17px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #eff1eb; color: #97a198; font-size: 10px; }
+.text-button { border: 0; padding: 6px; background: transparent; color: #7e9685; font-size: 10px; cursor: pointer; }
+.text-button:hover { color: var(--green-dark); }
+.library-head { align-items: center; margin-bottom: 22px; }
+.library-head h1 { margin-bottom: 5px; }
+.library-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: stretch; min-height: 610px; }
+.library-sidebar { padding: 16px 0 10px; overflow: hidden; display: flex; flex-direction: column; max-height: min(74vh, 900px); }
+.library-search { margin-bottom: 9px; }
+.search-hint { padding: 0 18px 12px; color: #a1aba3; font-size: 10px; }
+.library-tree { overflow: auto; padding: 0 10px 12px; scrollbar-width: thin; scrollbar-color: #d4ddd4 transparent; }
+.library-branch { margin: 2px 0; }
+.library-branch summary { list-style: none; display: flex; align-items: center; gap: 9px; min-height: 37px; padding: 6px 10px; border-radius: 9px; color: #66766d; font-size: 11px; cursor: pointer; }
+.library-branch summary::-webkit-details-marker { display: none; }
+.library-branch summary::before { content: "›"; display: inline-grid; place-items: center; width: 14px; color: #a2b0a5; font-size: 17px; transition: transform .16s; }
+.library-branch[open] > summary::before { transform: rotate(90deg); }
+.library-branch summary:hover { background: #f5f7f2; }
+.library-branch summary.active { background: var(--green-soft); color: var(--green-dark); }
+.library-branch > .library-children { margin-left: 12px; padding-left: 8px; border-left: 1px solid #edf0ea; }
+.library-keyword { width: 100%; min-height: 33px; padding: 5px 10px 5px 24px; border: 0; border-radius: 8px; background: transparent; color: #819087; font-size: 10px; text-align: left; line-height: 1.4; cursor: pointer; }
+.library-keyword:hover { color: var(--green-dark); background: #f2f5ef; }
+.library-keyword.active { color: #416651; background: #eaf1e9; font-weight: 650; }
+.library-keyword.match { color: #506f5b; }
+.search-results { padding: 0 10px; }
+.search-result { display: block; width: 100%; margin: 2px 0; padding: 10px; border: 0; border-radius: 9px; background: transparent; text-align: left; cursor: pointer; }
+.search-result:hover { background: #f4f6f0; }
+.search-result strong { display: block; margin-bottom: 4px; color: #53665a; font-size: 11px; font-weight: 640; }
+.search-result small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #9aa59d; font-size: 9px; line-height: 1.5; }
+.knowledge-detail { min-width: 0; min-height: 610px; padding: clamp(24px, 4vw, 48px); }
+.detail-welcome { max-width: 560px; margin: 8vh auto 0; text-align: center; }
+.welcome-icon { width: 52px; height: 52px; display: grid; place-items: center; margin: 0 auto 21px; border-radius: 18px; background: #edf2eb; color: #7b9b84; font-size: 28px; }
+.detail-welcome h2 { margin: 12px 0; font-size: 23px; font-weight: 650; letter-spacing: -.025em; }
+.detail-welcome p { margin: 0 auto; max-width: 430px; color: #8b9890; font-size: 12px; line-height: 1.9; }
+.welcome-stats { display: flex; justify-content: center; gap: 20px; margin-top: 29px; color: #9aa59c; font-size: 10px; }
+.welcome-stats strong { color: #6a8572; font-size: 14px; font-weight: 650; }
+.knowledge-article { max-width: 760px; margin: 0 auto; }
+.breadcrumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; color: #9aa69e; font-size: 10px; }
+.breadcrumbs span:not(:last-child)::after { content: "›"; margin-left: 6px; color: #c1cbc2; }
+.article-kicker { color: #91a296; font: 10px var(--mono); letter-spacing: .1em; }
+.knowledge-article h2 { margin: 9px 0 16px; color: #34453d; font-size: clamp(24px, 3vw, 33px); font-weight: 670; letter-spacing: -.035em; }
+.article-detail { color: #687970; font-size: 14px; line-height: 1.95; }
+.article-section { margin-top: 28px; }
+.article-section h3 { margin: 0 0 11px; color: #85928a; font: 10px var(--mono); letter-spacing: .11em; }
+.example-box { padding: 15px 17px; border: 1px solid #e9ede6; border-radius: 13px; background: #f9faf6; color: #68796e; font-size: 12px; line-height: 1.75; white-space: pre-wrap; }
+.code-box { margin: 0; padding: 18px; overflow: auto; border: 1px solid #e6ebe3; border-radius: 14px; background: #f2f4ef; color: #40564b; font: 12px/1.75 var(--mono); white-space: pre-wrap; }
+.article-actions { display: flex; gap: 8px; margin: 24px 0 0; }
+.edit-dialog { width: min(540px, calc(100vw - 30px)); padding: 0; border: 1px solid #e0e7dd; border-radius: 20px; box-shadow: 0 20px 80px rgba(38, 55, 46, .2); color: var(--ink); }
+.edit-dialog::backdrop { background: rgba(43, 56, 48, .28); backdrop-filter: blur(3px); }
+.edit-dialog form { padding: 24px; }
+.dialog-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.dialog-heading h2 { margin: 5px 0 0; font-size: 20px; font-weight: 660; }
+.close-dialog { border: 0; background: #f3f5ef; font-size: 21px; }
+.form-field { display: grid; gap: 7px; margin-top: 14px; color: #7f8d84; font-size: 11px; font-weight: 600; }
+.form-field input, .form-field textarea { width: 100%; padding: 11px 12px; border: 1px solid #e4e9e1; border-radius: 10px; background: #fcfcf9; color: #405249; font-size: 12px; line-height: 1.6; resize: vertical; }
+.form-field textarea.code-field { font: 11px/1.7 var(--mono); }
+.dialog-actions { display: flex; align-items: center; gap: 9px; margin-top: 23px; }
+.dialog-actions span { flex: 1; }
+.dialog-actions #btnDeleteNode { color: #b66d5c; border-color: #efdfd9; }
+.toast { position: fixed; z-index: 80; left: 50%; bottom: 27px; transform: translate(-50%, 12px); padding: 11px 17px; border: 1px solid rgba(255,255,255,.25); border-radius: 12px; background: #344c40; box-shadow: 0 9px 32px rgba(43, 63, 52, .2); color: white; font-size: 12px; opacity: 0; pointer-events: none; transition: .22s ease; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+@media (max-width: 1100px) {
+  main { padding-left: 24px; padding-right: 24px; }
+  .puzzle-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+  .board-panel, .tray-panel { min-height: 580px; height: 70vh; }
+  .library-layout { grid-template-columns: 280px minmax(0, 1fr); }
+  .save-state { display: none; }
+}
+@media (max-width: 760px) {
+  .topbar { height: 62px; padding: 0 14px; gap: 15px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand small { display: none; }
+  .primary-nav { gap: 2px; }
+  .nav-item { padding: 0 10px; font-size: 12px; }
+  .top-actions { gap: 6px; }
+  .top-actions .icon-button { width: 32px; height: 32px; }
+  .avatar { width: 31px; height: 31px; }
+  main { padding: 25px 14px 36px; }
+  .page-head, .library-head { align-items: start; flex-direction: column; gap: 16px; margin-bottom: 18px; }
+  .page-head h1 { font-size: 25px; }
+  .subhead { font-size: 11px; }
+  .challenge-controls { width: 100%; }
+  .select-wrap { flex: 1; }
+  .select-wrap select { width: 100%; }
+  .puzzle-layout { display: flex; flex-direction: column; }
+  .board-panel { width: 100%; min-height: 440px; height: 58vh; }
+  .tray-panel { width: 100%; min-height: 470px; height: 64vh; }
+  .panel-heading { padding: 14px; }
+  .board-heading { align-items: flex-start; flex-direction: column; gap: 11px; }
+  .board-tools { width: 100%; gap: 5px; }
+  .board-tools .button.small { padding: 0 8px; font-size: 10px; }
+  .board-footer { padding: 0 12px; font-size: 9px; }
+  .piece-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .piece { height: 60px; }
+  .library-layout { display: flex; flex-direction: column; }
+  .library-sidebar { max-height: 42vh; min-height: 210px; }
+  .knowledge-detail { min-height: 420px; padding: 24px 18px; }
+  .detail-welcome { margin-top: 5vh; }
+  .welcome-stats { flex-wrap: wrap; }
+}
+@media (max-width: 440px) {
+  .topbar { gap: 8px; }
+  .brand { gap: 6px; }
+  .brand strong { font-size: 14px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .nav-item { gap: 5px; padding: 0 7px; font-size: 11px; }
+  .top-actions { gap: 4px; }
+  .top-actions .icon-button { width: 29px; height: 29px; font-size: 16px; }
+  .avatar { width: 29px; height: 29px; }
+  .save-state { display: none; }
+  .board-tools .tool-divider, .zoom-readout { display: none; }
+  .board-tools .button.small { min-height: 29px; }
+  .board-panel { min-height: 400px; height: 55vh; }
+  .piece-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .select-wrap select { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+.mode-rail { display: flex; align-items: center; gap: 8px; margin-top: 13px; }
+.mode-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 25px; padding: 0 9px; border-radius: 8px; background: #eaf1e9; color: #587661; font-size: 9px; font-weight: 620; }
+.mode-tag.planned { border: 1px solid #e7eae3; background: transparent; color: #a2aaa2; font-weight: 500; }
+.mode-tag small { color: #b4bcb4; font-size: 8px; font-weight: 450; }
+.board-scroll.landscape-mode { overflow: hidden; background: #d9e5df url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLmmajpm77kuK3nmoTnvqTlsbHjgIHmuZbmsLTlkozml6XlhYkiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2RjZTllNSIvPjxzdG9wIG9mZnNldD0iLjUzIiBzdG9wLWNvbG9yPSIjZjVlOGQzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjY2VkZGQyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0id2F0ZXIiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I4ZDRkMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc4OWQ5OSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN1biIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZjlkZmIxIiBzdG9wLW9wYWNpdHk9Ii45Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjBjODk2IiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJoYXplIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmN2YwZTQiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iLjY1IiBzdG9wLWNvbG9yPSIjZjdmMGU0IiBzdG9wLW9wYWNpdHk9Ii43Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjdmMGU0IiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTYwMCIgaGVpZ2h0PSI5MDAiIGZpbGw9InVybCgjc2t5KSIvPgogIDxjaXJjbGUgY3g9IjExMTAiIGN5PSIyNzAiIHI9IjI0NSIgZmlsbD0idXJsKCNzdW4pIi8+PGNpcmNsZSBjeD0iMTExMCIgY3k9IjI3MCIgcj0iNzgiIGZpbGw9IiNmN2Q5YTciIG9wYWNpdHk9Ii43OCIvPgogIDxwYXRoIGQ9Ik0wIDQ4NSAxNzAgMzQ1bDEwNSA4OSAyMDktMjA1IDIwMyAyMjAgMTc0LTEzOCAyMDkgMTY0IDE0NS0xNDcgMTk0IDE3MSAxOTEtMTIzdjUyNEgwWiIgZmlsbD0iI2MzZDJjOCIvPgogIDxwYXRoIGQ9Im0wIDU0NyAxNzItMTIzIDExOSAxMDQgMTk3LTIzNyAxODYgMjU0IDE3My0xNzEgMTY4IDE0MCAxODAtMTY3IDE3NyAxNDggMjI4LTE2MHYzNjVIMFoiIGZpbGw9IiNhOWMwYjgiIG9wYWNpdHk9Ii44NiIvPgogIDxwYXRoIGQ9Im0wIDU4OCAxODYtMTI2IDEzNiAxMTUgMTY4LTE4OCAxODMgMjE3IDE3MS0xMjYgMTgzIDEzNyAxNzgtMTI3IDE4MCAxMTggMjE1LTE0MHYzMzJIMFoiIGZpbGw9IiM3MThmODgiLz4KICA8cGF0aCBkPSJtNDcwIDM5MSAyNy0zOCAyOCAzOC0yNS0xMFogTTEzMTAgNDA5bDI5LTQyIDMwIDQyLTI4LTEyWiBNMTgwIDQ2MmwtOC0zOCAyMyAyM1oiIGZpbGw9IiNlZWYwZTYiIG9wYWNpdHk9Ii45Ii8+CiAgPHBhdGggZD0iTTAgNTY1YzIyMC0yNSAzNjggNDQgNTg2IDE5IDE4MC0yMCAzMTEtNjAgNDkyLTIwIDE3MyAzOCAzMjQgMzggNTIyLTN2MzM5SDBaIiBmaWxsPSJ1cmwoI3dhdGVyKSIvPgogIDxwYXRoIGQ9Ik0wIDU5NGMyMjAtMjUgMzY4IDQ0IDU4NiAxOSAxODAtMjAgMzExLTYwIDQ5Mi0yMCAxNzMgMzggMzI0IDM4IDUyMi0zIiBmaWxsPSJub25lIiBzdHJva2U9IiNlZGYwZTUiIHN0cm9rZS1vcGFjaXR5PSIuNjgiIHN0cm9rZS13aWR0aD0iNiIvPgogIDxwYXRoIGQ9Ik04OTUgNTcyYzEwNCAyMCAxOTQgNDQgMjcxIDg0IDgyIDQ0IDEyNiAxMDYgMTc0IDI0NEg1NDRjOTgtMTA3IDE3NC0xNzIgMjY0LTIyMiA0NC0yNSA3OS01NiA4Ny0xMDZaIiBmaWxsPSIjZDVlM2RjIiBvcGFjaXR5PSIuODMiLz4KICA8cGF0aCBkPSJNMTAxMCA2NDVjOTggMzUgMTkyIDkwIDI2NiAyNTVINjg1Yzg4LTg0IDIwNC0xNTEgMzI1LTI1NVoiIGZpbGw9IiNiYmQ0Y2QiIG9wYWNpdHk9Ii44Ii8+CiAgPHBhdGggZD0iTTAgNzMwYzE3OC00NyAzMDQtMTIgNDMwIDE4IDEzMyAzMiAyNjAgMTUgMzg4LTIyIDEzOC00MCAyNzYtOCA0MDQgMjggMTM2IDM4IDI1MCAyOSAzNzgtMXYxNDdIMFoiIGZpbGw9IiM1ODc4NmUiLz4KICA8cGF0aCBkPSJNMCA4MTBjMTc1LTU3IDM0NC0yMCA0OTYgMjIgMTYxIDQ1IDMwMCAyNyA0NDAtMTQgMTkwLTU3IDM1MSA4IDQ4MCAyNiA3NCAxMCAxMjYgNyAxODQtOHY2NEgwWiIgZmlsbD0iIzQ2Njc1ZiIgb3BhY2l0eT0iLjkiLz4KICA8cmVjdCB5PSI0ODAiIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjIzMCIgZmlsbD0idXJsKCNoYXplKSIvPgogIDxnIGZpbGw9IiMzMTRmNDYiIG9wYWNpdHk9Ii44Ij4KICAgIDxwYXRoIGQ9Im0xMTggNzYwIDIyLTgwIDIzIDgwaC0xNHY1NmgtMTd2LTU2WiBNMjA1IDc5MGwxNy02NCAyMCA2NGgtMTJ2NDdoLTE0di00N1ogTTE0MzAgNzYwbDI0LTkxIDI2IDkxaC0xN3Y3N2gtMTd2LTc3WiBNMTUxMCA3ODdsMTctNjYgMjAgNjZoLTEydjUwaC0xNXYtNTBaIi8+CiAgPC9nPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyZWFkYyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSI+CiAgICA8cGF0aCBkPSJNNzAwIDcwNmgxMTAgTTg4NSA3NTBoMTYwIE01MjAgNzc5aDEzMCBNMTA4MCA2OTRoOTAgTTc1MCA4MjdoMjIwIi8+CiAgPC9nPgo8L3N2Zz4NCg==') center / cover no-repeat; }
+.board-scroll.landscape-mode .tree-canvas { visibility: hidden; }
+
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#puzzle" aria-label="知序首页">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 34V10M20 20 10 13M20 24l10-8M20 28l-9-4"/><circle cx="20" cy="8" r="4"/><circle cx="8" cy="12" r="4"/><circle cx="32" cy="14" r="4"/><circle cx="9" cy="23" r="4"/><path d="M13 34h14"/></svg></span>
+      <span><strong>知序</strong><small>KNOWLEDGE PUZZLE</small></span>
+    </a>
+    <nav class="primary-nav" aria-label="主导航">
+      <button class="nav-item active" data-view="puzzle"><span class="nav-icon">▦</span>知识拼图</button>
+      <button class="nav-item" data-view="library"><span class="nav-icon">⌕</span>知识库</button>
+    </nav>
+    <div class="top-actions">
+      <span class="save-state" id="saveState">已保存在本机</span>
+      <button class="icon-button" id="btnImport" title="导入知识框架" aria-label="导入知识框架">↥</button>
+      <button class="icon-button" id="btnExport" title="导出知识框架" aria-label="导出知识框架">↧</button>
+      <button class="avatar" id="btnAddRoot" title="添加知识分支" aria-label="添加知识分支">＋</button>
+      <input type="file" id="fileInput" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <main>
+    <section class="view active" id="puzzleView" aria-label="知识拼图">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">理解结构 · 主动回忆</div>
+          <h1>把知识，拼回它该有的样子。</h1>
+          <p class="subhead">关键词散落在一旁，完整的树形骨架已经铺开。请把每一块放回它的位置。</p><div class="mode-rail"><span class="mode-tag selected">▦ 关键词拼图</span><span class="mode-tag planned">↔ 连连看 <small>后续模式</small></span></div>
+        </div>
+        <div class="challenge-controls">
+          <label class="select-wrap"><span>拼图范围</span><select id="scopeSelect" aria-label="选择拼图范围"></select></label>
+          <button class="button subtle" id="btnResetPuzzle">重新开始</button>
+        </div>
+      </div>
+
+      <div class="puzzle-layout">
+        <section class="board-panel card-panel">
+          <div class="panel-heading board-heading">
+            <div><span class="section-kicker">THE FRAMEWORK</span><h2>知识树骨架</h2></div>
+            <div class="board-tools">
+              <button class="button small subtle" id="btnLandscape">翻看风景背面</button>
+              <span class="tool-divider"></span>
+              <button class="zoom-button" id="zoomOut" aria-label="缩小">−</button>
+              <span class="zoom-readout" id="zoomReadout">100%</span>
+              <button class="zoom-button" id="zoomIn" aria-label="放大">＋</button>
+              <button class="button small subtle" id="zoomFit">适合窗口</button>
+            </div>
+          </div>
+          <div class="board-scroll" id="boardScroll">
+            <div class="tree-canvas" id="treeCanvas">
+              <svg class="tree-edges" id="treeEdges" aria-hidden="true"></svg>
+              <div class="tree-nodes" id="treeNodes"></div>
+            </div>
+            <div class="board-empty" id="boardEmpty" hidden>这个分支目前没有拼图内容。可以先到知识库添加子知识点。</div>
+          </div>
+          <div class="board-footer"><span><i class="legend-dot"></i> 拼块位置不标注层级，请根据知识关系自行判断</span><span id="boardProgress">0 / 0 已归位</span></div>
+        </section>
+
+        <aside class="tray-panel card-panel">
+          <div class="panel-heading tray-heading">
+            <div><span class="section-kicker">THE PIECES</span><h2>待拼关键词 <span class="count-pill" id="pieceCount">0</span></h2></div>
+            <button class="button small subtle" id="btnFlipPieces">翻看拼块背面</button>
+          </div>
+          <p class="tray-intro">选择一块拼图，再点击骨架中的位置；也可以直接拖动。答错不会显示答案。</p>
+          <label class="piece-search"><span>⌕</span><input id="pieceSearch" type="search" placeholder="在拼块中查找关键词"></label>
+          <div class="piece-grid" id="pieceGrid" aria-label="待拼关键词列表"></div>
+          <div class="tray-bottom"><span id="trayRemaining">尚有 0 块待归位</span><button id="btnShuffle" class="text-button">重新打乱 ↻</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="libraryView" aria-label="Python 知识库">
+      <div class="library-head">
+        <div><div class="eyebrow">PYTHON FIELD GUIDE</div><h1>知识库</h1><p class="subhead">从框架关键词出发，查阅解释、例子与代码。拼图负责理解结构，知识库负责深入学习。</p></div>
+        <button class="button primary" id="btnAddKnowledge">＋ 添加知识点</button>
+      </div>
+      <div class="library-layout">
+        <aside class="library-sidebar card-panel">
+          <label class="library-search"><span>⌕</span><input id="librarySearch" type="search" placeholder="搜索知识点、解释、代码…"></label>
+          <div class="search-hint" id="searchHint">试试「列表」「异常」「切片」</div>
+          <div class="library-tree" id="libraryTree"></div>
+        </aside>
+        <article class="knowledge-detail card-panel" id="knowledgeDetail">
+          <div class="detail-welcome"><div class="welcome-icon">⌕</div><span class="section-kicker">LEARN BY CONNECTION</span><h2>从关键词，走进知识细节。</h2><p>选择左侧知识点，查看解释、示例和代码。你也可以搜索列表操作，比如「创建」「切片」或「浅拷贝」。</p><div class="welcome-stats" id="knowledgeStats"></div></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="edit-dialog" id="editDialog">
+    <form method="dialog" id="editForm">
+      <div class="dialog-heading"><div><span class="section-kicker">KNOWLEDGE EDITOR</span><h2 id="dialogTitle">编辑知识点</h2></div><button class="icon-button close-dialog" value="cancel" aria-label="关闭">×</button></div>
+      <label class="form-field"><span>关键词</span><input id="fieldKeyword" required maxlength="72" placeholder="例如：列表推导式"></label>
+      <label class="form-field"><span>详细解释</span><textarea id="fieldDetail" rows="4" placeholder="说明这个概念是什么、有什么用…"></textarea></label>
+      <label class="form-field"><span>例子</span><textarea id="fieldExample" rows="2" placeholder="一个具体场景或用法"></textarea></label>
+      <label class="form-field"><span>代码示例</span><textarea id="fieldCode" class="code-field" rows="5" placeholder="print('Hello, Python!')"></textarea></label>
+      <div class="dialog-actions"><button type="button" class="button subtle" id="btnDeleteNode">删除知识点</button><span></span><button class="button subtle" value="cancel">取消</button><button class="button primary" id="btnSaveNode" value="default">保存</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+(function (root) {
+  "use strict";
+  const clean = value => String(value == null ? "" : value).trim();
+  function normalizeNode(raw, fallback) {
+    if (!raw || typeof raw !== "object") throw new Error("知识节点格式无效");
+    const children = Array.isArray(raw.children) ? raw.children : [];
+    return { id: clean(raw.id) || fallback, keyword: clean(raw.keyword || raw.title || raw.topic || raw.question) || "未命名知识点", detail: clean(raw.detail || raw.description || raw.answer), example: clean(raw.example), code: clean(raw.code), children: children.map((n, i) => normalizeNode(n, `${fallback}-${i + 1}`)) };
+  }
+  function normalizeTree(input) {
+    const raw = input && (input.framework || input.tree) ? (input.framework || input.tree) : input;
+    let tree;
+    if (Array.isArray(raw)) tree = { id: "python", keyword: "Python 学习地图", detail: "", example: "", code: "", children: raw.map((n, i) => normalizeNode(n, `chapter-${i}`)) };
+    else if (raw && typeof raw === "object" && (raw.keyword || raw.title || raw.topic || raw.children)) tree = normalizeNode(raw, "root");
+    else throw new Error("无法识别的知识框架格式");
+    const used = new Set();
+    function unique(node, path) {
+      const base = clean(node.id) || path;
+      let id = base, suffix = 2;
+      while (used.has(id)) id = `${base}-${suffix++}`;
+      node.id = id; used.add(id);
+      node.children.forEach((child, index) => unique(child, `${path}-${index + 1}`));
+    }
+    unique(tree, "node");
+    return tree;
+  }
+  function flattenTree(tree, includeRoot = false) {
+    const out = [];
+    function visit(node, path, depth, indexPath) {
+      const nextPath = path.concat(node.keyword);
+      if (includeRoot || depth > 0) out.push({ ...node, path: nextPath, depth, indexPath });
+      node.children.forEach((child, i) => visit(child, nextPath, depth + 1, indexPath.concat(i)));
+    }
+    visit(tree, [], 0, []);
+    return out;
+  }
+  function findNode(tree, id) {
+    if (!tree) return null;
+    if (tree.id === id) return tree;
+    for (const child of tree.children || []) { const found = findNode(child, id); if (found) return found; }
+    return null;
+  }
+  function flattenScope(tree, scopeId = "all") {
+    const selected = scopeId === "all" ? tree : findNode(tree, scopeId);
+    if (!selected) throw new Error("没有找到所选知识分支");
+    return { root: selected, nodes: flattenTree(selected, false), sourceId: selected.id };
+  }
+  function listPuzzleScopes(tree) {
+    const scopes = [];
+    function visit(node, path) {
+      for (const child of node.children || []) {
+        const childPath = path.concat(child);
+        if ((child.children || []).length) {
+          scopes.push({
+            id: child.id,
+            keyword: child.keyword,
+            depth: childPath.length - 1,
+            path: childPath.map(item => item.keyword)
+          });
+        }
+        visit(child, childPath);
+      }
+    }
+    visit(tree, []);
+    return scopes;
+  }
+  function importLegacy(input) {
+    const raw = input && input.tree ? input.tree : input;
+    if (!raw || !(raw.topic || raw.title || raw.children)) throw new Error("无法识别此 JSON 文件");
+    function convert(node, index) {
+      return normalizeNode({ id: node.id || `import-${index}`, keyword: node.topic || node.title || node.question, detail: node.answer || node.description, children: node.children || [] }, `import-${index}`);
+    }
+    return normalizeTree(convert(raw, "root"));
+  }
+  function escapeHTML(value) {
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(value == null ? "" : value).replace(/[&<>"']/g, character => entities[character]);
+  }
+  const api = { normalizeTree, flattenTree, findNode, flattenScope, listPuzzleScopes, importLegacy, escapeHTML };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.PuzzleCore = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+  <script>
+"use strict";
+(function (global) {
+  const leaf = (id, keyword, detail, example, code) => ({ id, keyword, detail, example, code: code || "", children: [] });
+  const group = (id, keyword, children, detail) => ({ id, keyword, detail: detail || `${keyword}包括：${children.map(child => child.keyword).join("、")}。沿这些具体知识点逐项学习，可以逐步建立完整的概念结构。`, example: "", code: "", children });
+  const L = leaf, G = group;
+  global.PYTHON_FRAMEWORK = G("python", "Python 学习地图", [
+    G("basics", "基础语法与类型", [
+      G("runtime", "运行环境", [L("version", "解释器与版本", "Python 代码由解释器执行；确认版本可以避免环境不一致。", "查看当前 Python 版本。", "python --version"), L("repl", "交互式解释器", "REPL 适合快速试验表达式并立即查看结果。", "在交互环境中求平方。", ">>> 2 ** 2\n4"), L("script", "脚本运行", "将代码保存到 .py 文件并通过解释器执行。", "运行 hello.py。", "python hello.py")]),
+      G("syntax", "语法与缩进", [L("indent", "缩进代码块", "缩进表示代码块，通常使用四个空格并保持一致。", "条件成立时运行缩进块。", "if ready:\n    print('开始')"), L("comments", "注释与文档字符串", "# 表示行内注释；模块、类、函数可用文档字符串说明用途。", "给函数添加说明。", "def greet():\n    \"\"\"向用户问好。\"\"\"\n    return '你好'"), L("names", "标识符与命名", "变量名区分大小写，不能以数字开头；变量、函数常用 snake_case。", "使用有意义的名称。", "student_count = 28")]),
+      G("variables", "变量与对象", [L("assign", "赋值与解包", "赋值将名称绑定到对象；多个变量可同时解包赋值。", "交换两个变量。", "a, b = b, a"), L("dynamic", "动态类型与 type", "对象有类型，名称可以重新绑定到不同类型的对象。", "查看对象类型。", "value = 3\ntype(value)"), L("mutable", "可变与不可变", "列表字典可原地修改；数字、字符串、元组不可原地改写。", "别名指向同一可变列表。", "a = [1]\nb = a\nb.append(2)"), L("none", "None 与身份判断", "None 表示缺省或无结果；判断时使用 is None。", "检查函数结果。", "if result is None:\n    print('无结果')")]),
+      G("types", "内置数据类型", [L("bool", "布尔 bool", "True、False 表达逻辑值；空容器、0、None 通常是假值。", "比较得到布尔结果。", "is_adult = age >= 18"), L("int", "整数 int", "整数精度不限于固定机器字长；// 为向下取整除法。", "计算商与余数。", "7 // 3, 7 % 3"), L("float", "浮点数 float", "浮点数用二进制近似表示小数，比较时考虑误差。", "近似比较浮点数。", "import math\nmath.isclose(0.1 + 0.2, 0.3)"), L("complex", "复数 complex", "虚数单位使用 j 表示。", "读取实部。", "z = 2 + 3j\nz.real"), L("str", "字符串 str", "字符串是不可变 Unicode 文本序列。", "用 f-string 插入变量。", "name = '小林'\nf'你好，{name}'")]),
+      G("conversion", "类型转换", [L("to-int", "int() 整数转换", "浮点转整数会截断小数部分，非法文本会抛 ValueError。", "读取整数年龄。", "age = int('18')"), L("to-float", "float() 浮点转换", "将数字或数字文本转换为浮点数。", "读取金额。", "price = float('12.5')"), L("to-str", "str() 文本转换", "返回对象文本表示；调试时 repr 通常更精确。", "数字拼入文本。", "label = '数量：' + str(3)"), L("to-bool", "bool() 真值转换", "空字符串、空容器、0 和 None 转为 False。", "检查列表是否非空。", "bool([1, 2])")]),
+      G("operators", "运算符", [L("arithmetic", "算术运算", "+ - * / // % ** 分别用于基本运算、整除、取余和乘方。", "计算平方与余数。", "2 ** 3, 7 % 3"), L("compare", "比较运算", "== 比较值，is 比较身份；可链式比较。", "判断分数范围。", "0 <= score <= 100"), L("logic", "逻辑运算", "and、or 短路求值；not 取反。", "组合两个条件。", "if logged_in and active:\n    ..."), L("membership", "成员与身份", "in 检查成员关系，is 检查对象身份。", "查找子串。", "'py' in 'python'")])
+    ]),
+    G("control", "流程控制", [
+      G("branches", "条件分支", [L("if", "if / elif / else", "按顺序选择满足的条件分支。", "分数分级。", "if score >= 90:\n    level = '优秀'\nelif score >= 60:\n    level = '合格'\nelse:\n    level = '复习'"), L("nested-if", "嵌套条件", "条件可嵌套，但过深会降低可读性。", "先登录再检查权限。", "if logged_in:\n    if is_admin:\n        open_panel()"), L("match", "match / case", "按值或数据形状匹配分支（Python 3.10+）。", "处理不同命令。", "match cmd:\n    case 'start': run()\n    case _: print('未知')")]),
+      G("loops", "循环", [L("for", "for 遍历", "for 逐项读取可迭代对象元素。", "遍历姓名。", "for name in names:\n    print(name)"), L("range", "range 序列", "右边界不包含，可指定起点和步长。", "输出 1 到 3。", "for i in range(1, 4):\n    print(i)"), L("enumerate", "enumerate 序号和值", "遍历时同时取得编号与元素。", "编号输出。", "for i, item in enumerate(items, 1):\n    print(i, item)"), L("while", "while 条件循环", "条件为真时重复执行，应确保状态会推进。", "循环等待非空输入。", "while not text:\n    text = input('请输入：')"), L("nested-loop", "嵌套循环", "循环内可以再包含循环，常用于二维数据。", "遍历网格。", "for row in grid:\n    for value in row:\n        print(value)")]),
+      G("loop-flow", "循环控制", [L("break", "break 提前退出", "立即结束最近一层循环。", "找到目标就停止。", "for x in xs:\n    if x == target: break"), L("continue", "continue 跳过本轮", "跳过当前剩余语句并进入下一轮。", "跳过空值。", "for x in xs:\n    if x is None: continue"), L("pass", "pass 占位语句", "不执行任何操作，可用于未实现结构。", "预留函数。", "def todo():\n    pass"), L("loop-else", "循环 else", "循环未被 break 终止时执行 else。", "表达搜索失败。", "for x in xs:\n    if x == target: break\nelse:\n    print('未找到')")])
+    ]),
+    G("collections", "容器与数据结构", [
+      G("strings", "字符串", [L("str-create", "创建字符串", "可用引号、三引号和转义字符创建文本。", "创建多行文本。", "text = '''第一行\n第二行'''"), L("str-index", "索引与切片", "索引从 0 开始，切片为左闭右开，支持负索引。", "取开头三个字符。", "word[:3], word[-1]"), L("str-find", "查找与判断", "in、find、startswith、endswith 检查文本。", "查找子串。", "text.find('Python')"), L("str-case", "大小写与去空白", "upper、lower、casefold、strip 返回新字符串。", "清理用户输入。", "clean = text.strip().casefold()"), L("str-split", "split 与 join", "split 拆分文本，join 用分隔符连接字符串序列。", "拆分并重组。", "parts = 'a,b'.split(',')\n'/'.join(parts)"), L("str-format", "f-string 格式化", "便捷插入表达式，也可控制对齐和精度。", "格式化金额。", "f'{price:.2f}'"), L("str-replace", "replace 替换", "返回替换后的新字符串，可限制替换次数。", "替换敏感片段。", "text.replace('old', 'new', 1)")]),
+      G("lists", "列表 list", [
+        G("list-create", "创建方式", [L("list-literal", "方括号字面量", "最直观的创建方式，元素以逗号分隔。", "创建数字列表。", "numbers = [2, 4, 6]"), L("list-empty", "空列表 [] / list()", "创建一个新的空列表。", "准备收集结果。", "results = []"), L("list-convert", "list() 转换", "将字符串、元组、range 等可迭代对象转为列表。", "转换 range。", "values = list(range(4))"), L("list-comp", "列表推导式", "[表达式 for 项 in 序列 if 条件] 生成新列表。", "筛选偶数平方。", "[x*x for x in range(10) if x % 2 == 0]"), L("list-repeat", "重复运算符 *", "重复可变对象引用可能造成共享嵌套项。", "二维列表推荐写法。", "grid = [[0]*3 for _ in range(2)]")]),
+        G("list-read", "读取与切片", [L("list-index", "正向/负向索引", "0 是首项，-1 是末项，越界会 IndexError。", "读首项末项。", "items[0], items[-1]"), L("list-slice", "切片 [起:止:步]", "右边界不包含；切片创建浅拷贝。", "复制和倒序。", "copy = items[:]\nbackwards = items[::-1]"), L("list-unpack", "解包读取", "多个变量接收元素，* 可收集剩余项。", "分离首项。", "first, *rest = items")]),
+        G("list-change", "修改元素", [L("list-index-set", "索引赋值", "使用下标替换指定项。", "更新第二项。", "items[1] = 99"), L("list-slice-set", "切片赋值", "替换连续片段，替换数量可变化。", "将两项替换成一项。", "items[1:3] = ['新项']"), L("list-plus-equals", "增强赋值 +=", "通常原地扩展列表。", "追加多个元素。", "items += [7, 8]")]),
+        G("list-add", "添加元素", [L("append", "append 单项追加", "把对象整体追加到末尾。", "将列表作为一项添加。", "items.append([3, 4])"), L("extend", "extend 批量扩展", "遍历另一个可迭代对象并逐项追加。", "追加另一个列表的所有元素。", "items.extend([3, 4])"), L("insert", "insert 指定位置插入", "在指定索引前插入单个元素。", "在开头插标题。", "items.insert(0, '标题')")]),
+        G("list-remove", "删除元素", [L("remove", "remove 按值删除", "删除首个匹配项；找不到会 ValueError。", "删除第一个 2。", "items.remove(2)"), L("pop", "pop 按索引取出", "删除并返回末项或指定项。", "取出最后一个任务。", "task = tasks.pop()"), L("del", "del 删除索引/切片", "删除一项或一段切片。", "删除前三项。", "del items[:3]"), L("clear", "clear 清空", "移除所有元素但保留列表对象。", "清空缓存列表。", "items.clear()")]),
+        G("list-order", "排序与反转", [L("sort", "sort 原地排序", "修改原列表并返回 None，可设 key 和 reverse。", "按长度排序。", "words.sort(key=len)"), L("sorted", "sorted 新列表", "返回排序副本，不修改原对象。", "倒序排序副本。", "descending = sorted(values, reverse=True)"), L("reverse", "reverse 原地反转", "反转现有顺序，不做大小排序。", "就地倒序。", "items.reverse()")]),
+        G("list-search", "查找与遍历", [L("in", "in 成员检查", "检查相等元素是否存在。", "检查是否已注册。", "if user in users: ..."), L("index-method", "index 查找位置", "返回首个匹配项下标，缺失时报 ValueError。", "先检查再查下标。", "if target in items: i = items.index(target)"), L("count", "count 出现次数", "统计等于指定值的元素数量。", "统计标签。", "items.count('python')"), L("enumerate-list", "enumerate 遍历", "同时取得序号和值。", "输出编号。", "for i, item in enumerate(items, 1): ...")]),
+        G("list-copy", "复制与别名", [L("alias", "赋值是别名", "b = a 让两个名称引用同一列表，不会复制。", "修改 b 会影响 a。", "b = a"), L("shallow-copy", "浅拷贝", "copy()、list(a)、a[:] 复制外层，内部嵌套对象仍共享。", "复制外层列表。", "copied = items.copy()"), L("deep-copy", "深拷贝", "deepcopy 递归复制嵌套对象。", "复制嵌套数据。", "from copy import deepcopy\nclone = deepcopy(matrix)")])
+      ]),
+      G("tuples", "元组 tuple", [L("tuple-create", "创建与单元素逗号", "逗号构成元组；单元素必须写尾随逗号。", "单元素元组。", "one = (5,)"), L("tuple-access", "索引与切片", "元组支持索引、切片、成员检查和遍历。", "读取首项。", "point[0]"), L("tuple-unpack", "解包", "按位置将元素绑定到多个变量，可用 * 收集。", "交换变量。", "x, y = y, x"), L("tuple-use", "记录与字典键", "元素可哈希的元组可作为字典键。", "坐标映射。", "locations = {(0, 0): '原点'}")]),
+      G("dicts", "字典 dict", [G("dict-create", "创建方式", [L("dict-literal", "字面量", "使用 {键: 值}，空字典为 {}。", "保存用户信息。", "person = {'name': '小林', 'age': 20}"), L("dict-constructor", "dict() 构造", "从键值对序列或关键字参数创建。", "从键值对列表创建。", "scores = dict([('语文', 90)])"), L("dict-zip", "zip 配对", "将两个序列的键和值配对。", "组合列名和数据。", "row = dict(zip(columns, values))"), L("dict-comp", "字典推导式", "按表达式生成键值映射。", "数字映射到平方。", "{x: x*x for x in range(5)}")]), G("dict-read", "读取与查询", [L("dict-bracket", "方括号读取", "缺少键时 KeyError。", "读姓名字段。", "person['name']"), L("dict-get", "get 默认读取", "缺键时返回默认值，不自动插入。", "读取可选配置。", "config.get('timeout', 30)"), L("dict-in", "in 检查键", "默认检查键，不是值。", "检查 debug 配置。", "'debug' in config"), L("dict-views", "keys / values / items", "视图反映字典变化；键值遍历常用 items。", "遍历键值。", "for k, v in data.items(): ...")]), G("dict-write", "添加与更新", [L("dict-set", "键赋值", "新增或替换一项。", "更新状态。", "user['active'] = True"), L("dict-update", "update 批量更新", "合并多个键值，对应键被覆盖。", "合并设置。", "settings.update({'theme': 'light'})"), L("dict-setdefault", "setdefault 首次设置", "键不存在才插入默认值，常用于分组收集。", "按类型收集项目。", "groups.setdefault(kind, []).append(item)")]), G("dict-delete", "删除与清空", [L("dict-pop", "pop 取出并删除", "删除指定键并返回值，可提供默认值。", "安全删除可选令牌。", "headers.pop('token', None)"), L("dict-popitem", "popitem 移除一对", "返回并删除最近插入的一对键值。", "逐项消费。", "key, value = data.popitem()"), L("dict-del", "del 删除键", "删除明确存在的键，缺失时会报错。", "删除年龄字段。", "del person['age']"), L("dict-clear", "clear 清空", "清除所有条目但保留字典对象。", "清缓存。", "cache.clear()")]), L("dict-keys", "键唯一且可哈希", "键必须可哈希；重复键的后值覆盖前值。", "列表不能作键，字符串可以。", "lookup = {'id-1': '记录'}")]),
+      G("sets", "集合 set", [G("set-create", "创建方式", [L("set-literal", "集合字面量", "花括号创建不重复元素集合。", "自动去重。", "tags = {'py', 'web', 'py'}"), L("set-empty", "空集合 set()", "{} 创建的是空字典。", "创建空集合。", "visited = set()"), L("set-convert", "set() 转换去重", "从可迭代对象创建集合，元素须可哈希。", "列表去重。", "unique = set(items)")]), L("set-add", "add / update 添加", "add 添加单项，update 批量添加。", "增加一组标签。", "tags.update(['ai', 'data'])"), L("set-remove", "remove / discard 删除", "remove 缺失时报错，discard 缺失时不报错。", "安全移除。", "tags.discard('old')"), G("set-ops", "集合运算", [L("union", "并集 |", "返回任一集合中存在的所有成员。", "合并标签。", "all_tags = a | b"), L("intersection", "交集 &", "返回共同成员。", "找共同参与者。", "common = a & b"), L("difference", "差集与对称差", "- 取左侧独有；^ 取仅出现在一侧。", "找不同成员。", "difference = a ^ b"), L("subset", "子集与超集", "<=、>= 检查包含关系。", "判断权限齐全。", "required <= granted")])]),
+      G("comprehensions", "推导式", [L("list-comprehension", "列表推导式", "边遍历边变换或筛选，复杂逻辑拆开更易读。", "保留正数并加倍。", "[x*2 for x in xs if x > 0]"), L("dict-comprehension", "字典推导式", "生成键值映射。", "数字平方表。", "{x: x*x for x in range(5)}"), L("set-comprehension", "集合推导式", "生成去重集合。", "提取首字母。", "{name[0] for name in names}"), L("generator-expression", "生成器表达式", "惰性产生元素，节省中间列表内存。", "计算平方和。", "sum(x*x for x in range(1000))")])
+    ]),
+    G("functions", "函数与作用域", [G("define", "定义与调用", [L("def", "def 定义函数", "函数体缩进，定义时不执行函数体。", "定义面积函数。", "def area(w, h):\n    return w * h"), L("call", "调用与返回值", "调用执行函数；无 return 时返回 None。", "保存结果。", "result = area(3, 4)"), L("docstring", "文档字符串", "说明函数用途、参数、返回值及异常。", "三引号说明。", "def f():\n    \"\"\"函数说明。\"\"\""), L("return", "return 与多返回值", "return 结束调用；逗号分隔的多个返回值实际打包成元组。", "返回最小值和最大值。", "return min(xs), max(xs)")]), G("params", "参数与实参", [L("positional", "位置参数", "按位置顺序传值。", "宽高依次传入。", "area(3, 4)"), L("keyword", "关键字参数", "参数名=值可提升可读性。", "明确指定超时。", "connect(host, timeout=5)"), L("default", "默认参数", "默认值在定义时求值；避免 []、{} 等可变默认值。", "以 None 表示未提供。", "def add(x, items=None):\n    items = [] if items is None else items"), L("kw-only", "仅限关键字参数", "* 后参数必须按名称传递。", "指定精度。", "def render(x, *, precision=2): ..."), L("args", "*args 可变位置参数", "收集额外的位置参数为元组。", "计算多个数的和。", "def total(*nums): return sum(nums)"), L("kwargs", "**kwargs 可变关键字参数", "收集额外关键字参数为字典。", "接收配置。", "def configure(**options): ..."), L("unpack", "调用时 * / ** 解包", "展开序列与映射为实参。", "列表字典展开。", "func(*args, **opts)")]), G("scope", "作用域与闭包", [L("local", "局部作用域", "函数内部赋值名称通常为局部变量。", "函数内临时结果。", "def calc():\n    temporary = 3"), L("legb", "LEGB 查找规则", "Local、Enclosing、Global、Builtins 顺序查找。", "函数读取模块变量。", "limit = 10\ndef check(): return limit"), L("global-nonlocal", "global / nonlocal", "显式绑定模块或最近外层函数中的名称。", "闭包计数器。", "def inc():\n    nonlocal count\n    count += 1"), L("closure", "闭包", "内层函数保留对外层局部名称的引用。", "固定前缀格式化。", "def prefix(p):\n    return lambda s: p + s")]), G("functional", "函数式工具", [L("lambda", "lambda 匿名函数", "仅适合单表达式短逻辑。", "按长度排序。", "sorted(words, key=lambda s: len(s))"), L("map-filter", "map / filter", "变换或筛选可迭代对象；推导式常更易读。", "筛选正数平方。", "[x*x for x in xs if x > 0]"), L("recursion", "递归", "函数调用自身，必须有终止条件。", "阶乘递归。", "def fact(n):\n    return 1 if n <= 1 else n * fact(n-1)"), L("decorator", "装饰器", "接收函数并返回增强后的可调用对象，可用 @ 应用。", "包装函数调用。", "@announce\ndef run(): ...")])]),
+    G("modules", "模块、包与环境", [G("imports", "导入与入口", [L("import", "import 模块", "通过模块名访问成员，减少命名冲突。", "调用 math.sqrt。", "import math\nmath.sqrt(16)"), L("alias", "as 别名", "为模块或成员设置本地名称。", "导入路径工具。", "import pathlib as pl"), L("from-import", "from ... import", "直接导入名称，注意命名覆盖。", "导入 Path。", "from pathlib import Path"), L("main-guard", "主程序入口", "区分直接运行和被导入。", "执行启动函数。", "if __name__ == '__main__':\n    main()"), L("packages", "包与 __init__.py", "包组织多个模块；导入路径与项目结构相关。", "从包内模块导入。", "from myapp.utils import parse")]), G("stdlib", "常用标准库", [L("pathlib", "pathlib 路径", "Path 对象可拼接、检查及读写路径。", "跨平台路径组合。", "Path('data') / 'file.txt'"), L("json", "json 数据", "loads/dumps 处理文本，load/dump 处理文件。", "序列化字典。", "json.dumps({'ok': True})"), L("csv", "csv 表格", "标准库 csv 处理引用、分隔符等格式细节。", "读取 CSV。", "csv.reader(file)"), L("datetime", "datetime 日期时间", "表示日期时间与时间差。", "当前日期。", "from datetime import date\ndate.today()"), L("collections", "collections 容器", "Counter、defaultdict、deque 等补充容器模式。", "词频统计。", "Counter(words)"), L("itertools", "itertools 迭代工具", "组合、分组和链式迭代工具。", "生成两两组合。", "combinations(items, 2)")]), G("environment", "虚拟环境与依赖", [L("venv", "创建虚拟环境", "隔离不同项目依赖。", "创建 .venv。", "python -m venv .venv"), L("activate", "激活环境", "调用环境解释器或平台对应的激活脚本。", "Windows PowerShell。", ".venv\\Scripts\\Activate.ps1"), L("pip", "pip 安装包", "使用当前解释器对应的 pip 管理包。", "安装 requests。", "python -m pip install requests"), L("requirements", "依赖清单", "记录项目依赖并在其他环境恢复。", "导出并安装依赖。", "python -m pip freeze > requirements.txt"), L("structure", "项目结构", "分开放置源码、测试、数据与说明。", "基本目录。", "src/  tests/  README.md")])]),
+    G("errors-files", "异常与文件", [G("exceptions", "异常处理", [L("exception-types", "异常类型", "TypeError、ValueError、KeyError、OSError 表达不同失败原因。", "非法数字转换。", "int('abc')"), L("try-except", "try / except", "捕获预期且具体的异常，不要无差别吞掉所有错误。", "处理缺键。", "try:\n    value = data['key']\nexcept KeyError:\n    value = None"), L("else-finally", "else / finally", "else 在无异常时执行；finally 用于清理。", "资源清理。", "try:\n    work()\nfinally:\n    cleanup()"), L("raise", "主动 raise", "输入违反约束时抛出明确异常。", "检查年龄。", "if age < 0: raise ValueError('年龄不能为负')"), L("custom-error", "自定义异常", "继承 Exception 表示业务领域错误。", "定义记录错误。", "class InvalidRecordError(Exception): pass"), L("exception-chain", "异常链", "raise ... from exc 保留底层原因。", "包装读取错误。", "raise RuntimeError('读取失败') from exc")]), G("files", "文件与路径", [L("open", "open 模式与编码", "文本读写明确指定 encoding；了解 r/w/a/x 与二进制模式。", "UTF-8 读取。", "open('notes.txt', encoding='utf-8')"), L("read", "read 与逐行遍历", "大文件应逐行读取，避免整体载入内存。", "逐行处理。", "for line in file:\n    process(line)"), L("write", "write / writelines", "w 覆盖，a 追加；writelines 不会自动加换行。", "写入一行。", "f.write('第一行\\n')"), L("with", "with 上下文管理", "退出代码块自动释放资源。", "自动关闭文件。", "with open(path) as f:\n    text = f.read()"), L("file-path", "pathlib 文件操作", "Path 组合路径、建目录、检查文件。", "创建目录。", "Path('output').mkdir(exist_ok=True)"), L("file-json", "JSON 文件", "使用 JSON 序列化可表示的数据，并处理字符编码。", "写入 JSON。", "json.dump(data, f, ensure_ascii=False, indent=2)"), L("file-csv", "CSV 文件", "newline='' 和 DictReader 可帮助正确处理表格。", "读取命名列。", "csv.DictReader(f)")])]),
+    G("oop", "面向对象", [G("classes", "类与实例", [L("class", "class 定义", "类定义对象的数据结构和行为。", "定义书籍类。", "class Book:\n    pass"), L("init", "__init__ 初始化", "实例创建后初始化实例状态。", "初始化书名。", "def __init__(self, title):\n    self.title = title"), L("instance-attr", "实例属性", "self.name 表示每个实例各自拥有的数据。", "实例保存标题。", "book.title = '入门'"), L("class-attr", "类属性", "类属性由类与实例共享，注意共享可变值。", "共享类别。", "class Book:\n    category = '读物'"), L("self", "self 与实例方法", "调用 obj.method() 时自动传入实例。", "描述实例。", "def describe(self): return self.title")]), G("methods", "方法类型", [L("instance-method", "实例方法", "以 self 读取或修改对象状态。", "添加页面。", "def add_page(self, p): self.pages.append(p)"), L("classmethod", "classmethod", "以 cls 接收类，常用于备用构造器。", "从文本构造。", "@classmethod\ndef from_text(cls, text): return cls(text.strip())"), L("staticmethod", "staticmethod", "不自动接收实例或类，表达相关工具函数。", "校验书号。", "@staticmethod\ndef valid(x): return len(x) == 13")]), G("inheritance", "继承与组合", [L("inheritance", "继承", "子类继承并扩展父类行为，避免层级过深。", "电子书属于书籍。", "class Ebook(Book): pass"), L("override", "方法重写", "子类为同一操作提供专门实现。", "重写展示内容。", "def describe(self): return '电子书'"), L("super", "super()", "按方法解析顺序调用父类实现。", "扩展父类初始化。", "super().__init__(title)"), L("polymorphism", "多态与协议", "不同类型可响应相同操作，调用方无需关心具体类型。", "统一发送通知。", "for item in items: item.send(msg)"), L("composition", "组合优先", "对象包含其他对象，表达 has-a 关系。", "汽车拥有引擎。", "self.engine = engine")]), G("dunder", "封装与特殊方法", [L("property", "property 属性", "封装校验与计算逻辑。", "用属性展示余额。", "@property\ndef balance(self): return self._balance"), L("str-repr", "__str__ / __repr__", "分别侧重用户展示与调试表示。", "定义调试文本。", "def __repr__(self): return f'Book({self.title!r})'"), L("dataclass", "dataclass", "自动生成常见初始化、表示和比较方法。", "声明点数据类。", "@dataclass\nclass Point:\n    x: float\n    y: float")])]),
+    G("advanced", "进阶特性与工程实践", [G("iterators", "迭代器与生成器", [L("iter-protocol", "迭代协议", "iter 获取迭代器，next 逐项读取，耗尽时 StopIteration。", "从列表获取迭代器。", "it = iter([1, 2])"), L("yield", "yield 生成器", "逐次产出并暂停，延迟生成数据。", "产出平方。", "def squares(n):\n    for x in range(n): yield x*x"), L("yield-from", "yield from", "将子迭代器产出委托给外层生成器。", "委托列表。", "yield from [1, 2, 3]"), L("lazy", "惰性求值", "按需生成值，降低中间数据占用；生成器通常只能消费一次。", "流式求和。", "sum(int(line) for line in lines)")]), G("typing", "类型标注", [L("type-hints", "参数与返回标注", "帮助读者和静态分析；默认不改变 Python 运行时校验。", "标注整数函数。", "def double(x: int) -> int: return x*2"), L("generic", "容器泛型", "如 list[str]、dict[str, int] 描述容器内容。", "字符串列表。", "names: list[str] = []"), L("union", "联合与可空类型", "| 表示联合类型；T | None 表示可能无值。", "查找可能失败。", "def find(x: int) -> User | None: ..."), L("typeddict", "TypedDict", "描述键已知的字典结构。", "用户记录类型。", "class User(TypedDict): name: str")]), G("testing", "测试与调试", [L("assert", "assert 断言", "开发期检查不变量，不用于验证用户输入。", "检查结果。", "assert double(3) == 6"), L("unittest", "unittest", "标准库测试框架支持测试发现与断言。", "写测试方法。", "self.assertEqual(double(3), 6)"), L("pytest", "pytest", "常用第三方测试框架，支持参数化等功能。", "参数化不同输入。", "@pytest.mark.parametrize('x', [1, 2])"), L("debug-logging", "调试与日志", "断点逐步检查；logging 提供可配置日志级别。", "记录变量。", "logging.debug('值：%r', value)")]), G("async", "异步编程", [L("async-def", "async def 协程", "调用后产生协程对象，需要 await 或事件循环运行。", "定义异步函数。", "async def fetch(): ..."), L("await", "await 等待", "等待可等待对象时让出控制权。", "等待请求。", "response = await fetch()"), L("gather", "并发等待 gather", "适用于并发等待独立 I/O 操作。", "同时执行请求。", "results = await asyncio.gather(a(), b())"), L("asyncio-run", "asyncio.run", "启动并管理顶层事件循环。", "运行主协程。", "asyncio.run(main())")])])
+  ]);
+})(window);
+
+
+</script>
+  <script>
+"use strict";
+const Core = window.PuzzleCore;
+const STORAGE_KEY = "zhixu-python-puzzle-v1";
+const $ = (selector, base = document) => base.querySelector(selector);
+const $$ = (selector, base = document) => [...base.querySelectorAll(selector)];
+const esc = Core.escapeHTML;
+const app = {
+  tree: null, view: "puzzle", scopeId: "all", scopeRoot: null, scopeNodes: [],
+  layout: null, scale: .78, placements: new Map(), orders: {}, activePiece: null,
+  flipped: false, landscapeVisible: false, selectedKnowledgeId: null, toastTimer: null,
+  editNodeId: null, editParentId: null
+};
+function clone(value) { return JSON.parse(JSON.stringify(value)); }
+function makeId() { return `n-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`; }
+function getPath(id, node = app.tree, path = []) {
+  const next = path.concat(node);
+  if (node.id === id) return next;
+  for (const child of node.children) { const found = getPath(id, child, next); if (found) return found; }
+  return null;
+}
+function allNodes(node = app.tree, out = []) { out.push(node); node.children.forEach(child => allNodes(child, out)); return out; }
+function parentOf(id, node = app.tree, parent = null) {
+  if (node.id === id) return parent;
+  for (const child of node.children) { const found = parentOf(id, child, node); if (found) return found; }
+  return null;
+}
+function escapeHTML(value) { return esc(value); }
+function toast(message) {
+  const el = $("#toast"); el.textContent = message; el.classList.add("show");
+  clearTimeout(app.toastTimer); app.toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+}
+function save() {
+  try {
+    const progress = {};
+    for (const [scope, placed] of app.placements) progress[scope] = [...placed];
+    const data = { version: 1, framework: app.tree, progress, orders: app.orders, scopeId: app.scopeId };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    $("#saveState").textContent = "已保存在本机";
+  } catch {
+    $("#saveState").textContent = "暂时无法保存";
+  }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    app.tree = Core.normalizeTree(data.framework || data);
+    if (data.progress && typeof data.progress === "object") {
+      for (const [scope, ids] of Object.entries(data.progress)) app.placements.set(scope, new Set(ids));
+    }
+    app.orders = data.orders || {};
+    app.scopeId = data.scopeId || "all";
+    return true;
+  } catch { return false; }
+}
+function setView(view) {
+  app.view = view;
+  $$(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+  $("#puzzleView").classList.toggle("active", view === "puzzle");
+  $("#libraryView").classList.toggle("active", view === "library");
+  if (view === "library") renderLibrary();
+}
+function chapterOptions() {
+  const select = $("#scopeSelect");
+  const options = ['<option value="all">整套 Python 知识框架</option>'];
+  for (const scope of Core.listPuzzleScopes(app.tree)) {
+    const label = scope.depth === 0
+      ? "章节 · " + scope.keyword
+      : "　".repeat(scope.depth) + "分支 · " + scope.path.join(" › ");
+    options.push('<option value="' + esc(scope.id) + '">' + esc(label) + '</option>');
+  }
+  select.innerHTML = options.join("");
+  if ([...select.options].some(option => option.value === app.scopeId)) select.value = app.scopeId;
+  else { app.scopeId = "all"; select.value = "all"; }
+}
+function countLeaves(node) { return node.children.length ? node.children.reduce((sum, child) => sum + countLeaves(child), 0) : 1; }
+function buildLayout(root) {
+  const SLOT_W = 110, SLOT_H = 42, CELL = 146, ROW = 106, PAD_X = 90, PAD_Y = 40;
+  const leafCount = countLeaves(root);
+  const positions = new Map();
+  let maxDepth = 0;
+  function assign(node, start, depth) {
+    maxDepth = Math.max(maxDepth, depth);
+    const y = PAD_Y + depth * ROW;
+    let x;
+    if (!node.children.length) x = PAD_X + (start + .5) * CELL;
+    else {
+      let cursor = start;
+      const childXs = [];
+      for (const child of node.children) { childXs.push(assign(child, cursor, depth + 1)); cursor += countLeaves(child); }
+      x = childXs.reduce((sum, value) => sum + value, 0) / childXs.length;
+    }
+    positions.set(node.id, { x, y, depth, node });
+    return x;
+  }
+  assign(root, 0, 0);
+  const width = Math.max(820, PAD_X * 2 + leafCount * CELL);
+  const height = Math.max(390, PAD_Y * 2 + maxDepth * ROW + SLOT_H + 25);
+  return { positions, width, height, slotW: SLOT_W, slotH: SLOT_H, leafCount, maxDepth };
+}
+function getPlaced(scopeId = app.scopeId) {
+  if (!app.placements.has(scopeId)) app.placements.set(scopeId, new Set());
+  return app.placements.get(scopeId);
+}
+function shuffled(ids) {
+  const result = [...ids];
+  for (let i = result.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [result[i], result[j]] = [result[j], result[i]]; }
+  return result;
+}
+function ensureOrder() {
+  const ids = app.scopeNodes.map(node => node.id);
+  const placed = getPlaced();
+  const saved = (app.orders[app.scopeId] || []).filter(id => ids.includes(id) && !placed.has(id));
+  const missing = ids.filter(id => !placed.has(id) && !saved.includes(id));
+  app.orders[app.scopeId] = saved.concat(shuffled(missing));
+}
+function renderPuzzle() {
+  chapterOptions();
+  const selected = app.scopeId === "all" ? app.tree : Core.findNode(app.tree, app.scopeId);
+  app.scopeRoot = selected || app.tree;
+  app.scopeNodes = Core.flattenTree(app.scopeRoot, false);
+  app.layout = buildLayout(app.scopeRoot);
+  ensureOrder();
+  renderBoard();
+  renderPieces();
+  updateProgress();
+}
+function renderBoard() {
+  const { positions, width, height, slotW, slotH } = app.layout;
+  const edgeSvg = $("#treeEdges");
+  const nodes = $("#treeNodes");
+  edgeSvg.setAttribute("width", width); edgeSvg.setAttribute("height", height);
+  edgeSvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  edgeSvg.style.width = `${width}px`; edgeSvg.style.height = `${height}px`;
+  const edges = [];
+  for (const [id, pos] of positions) {
+    for (const child of pos.node.children) {
+      const c = positions.get(child.id); if (!c) continue;
+      const fromY = pos.y + slotH, toY = c.y, midY = fromY + (toY - fromY) * .52;
+      edges.push(`<path class="tree-edge ${getPlaced().has(child.id) ? "done" : ""}" d="M ${pos.x} ${fromY} V ${midY} H ${c.x} V ${toY}"/>`);
+    }
+  }
+  edgeSvg.innerHTML = edges.join("");
+  const rootPos = positions.get(app.scopeRoot.id);
+  const rootEl = `<div class="tree-slot anchor" style="left:${rootPos.x - slotW / 2}px;top:${rootPos.y}px;width:${slotW}px;height:${slotH}px" title="当前拼图范围">${esc(app.scopeRoot.keyword)}</div>`;
+  const placed = getPlaced();
+  const slotEls = app.scopeNodes.map(node => {
+    const pos = positions.get(node.id); const done = placed.has(node.id);
+    const label = done ? node.keyword : "";
+    const selectedClass = app.activePiece === node.id ? " selected-slot" : "";
+    return `<button class="tree-slot ${done ? "filled" : "empty"}${selectedClass}" data-slot="${esc(node.id)}" style="left:${pos.x - slotW / 2}px;top:${pos.y}px;width:${slotW}px;height:${slotH}px" aria-label="${done ? `已放置：${esc(node.keyword)}` : "空白知识节点"}" ${done ? "disabled" : ""}>${esc(label)}</button>`;
+  });
+  nodes.innerHTML = rootEl + slotEls.join("");
+  $("#treeCanvas").style.width = `${Math.ceil(width * app.scale)}px`;
+  $("#treeCanvas").style.height = `${Math.ceil(height * app.scale)}px`;
+  edgeSvg.style.transform = `scale(${app.scale})`;
+  nodes.style.width = `${width}px`; nodes.style.height = `${height}px`;
+  nodes.style.transform = `scale(${app.scale})`;
+  $("#boardEmpty").hidden = app.scopeNodes.length > 0;
+  $("#zoomReadout").textContent = `${Math.round(app.scale * 100)}%`;
+  $$(".tree-slot.empty", nodes).forEach(slot => {
+    slot.addEventListener("click", () => {
+      if (app.activePiece) placePiece(app.activePiece, slot.dataset.slot);
+      else toast("先从右侧选择一个关键词");
+    });
+    slot.addEventListener("dragover", event => { event.preventDefault(); slot.classList.add("drop-hover"); });
+    slot.addEventListener("dragleave", () => slot.classList.remove("drop-hover"));
+    slot.addEventListener("drop", event => {
+      event.preventDefault(); slot.classList.remove("drop-hover");
+      const id = event.dataTransfer.getData("text/plain") || app.activePiece;
+      if (id) placePiece(id, slot.dataset.slot);
+    });
+  });
+  $$('[data-slot]', nodes).forEach(slot => slot.addEventListener("dblclick", () => {
+    if (placed.has(slot.dataset.slot)) {
+      placed.delete(slot.dataset.slot); app.orders[app.scopeId].push(slot.dataset.slot); save(); renderBoard(); renderPieces(); updateProgress();
+    }
+  }));
+  $("#treeCanvas").classList.toggle("show-landscape", app.flipped);
+  applyBackgrounds();
+}
+function renderPieces() {
+  const grid = $("#pieceGrid");
+  const placed = getPlaced();
+  const order = (app.orders[app.scopeId] || []).filter(id => !placed.has(id));
+  const query = $("#pieceSearch").value.trim().toLocaleLowerCase();
+  const nodeById = new Map(app.scopeNodes.map(node => [node.id, node]));
+  const visible = order.filter(id => !query || nodeById.get(id).keyword.toLocaleLowerCase().includes(query));
+  grid.innerHTML = visible.length ? visible.map(id => {
+    const node = nodeById.get(id);
+    const pos = app.layout.positions.get(id);
+    const selected = app.activePiece === id;
+    return `<div class="piece ${selected ? "selected" : ""} ${app.flipped ? "flipped" : ""}" draggable="true" data-piece="${esc(id)}" tabindex="0" aria-label="关键词拼块：${esc(node.keyword)}">
+      <div class="piece-inner"><div class="piece-face piece-front">${esc(node.keyword)}</div><div class="piece-face piece-back" data-x="${pos.x}" data-y="${pos.y}" aria-label="风景拼块背面"></div></div>
+    </div>`;
+  }).join("") : `<div class="piece-grid-empty">${query ? "没有找到这个关键词" : "所有关键词都已归位。"}</div>`;
+  $("#pieceCount").textContent = order.length;
+  $("#trayRemaining").textContent = `尚有 ${order.length} 块待归位`;
+  $$(".piece", grid).forEach(piece => {
+    piece.addEventListener("click", () => {
+      app.activePiece = app.activePiece === piece.dataset.piece ? null : piece.dataset.piece;
+      renderPieces(); renderBoard();
+    });
+    piece.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); piece.click(); } });
+    piece.addEventListener("dragstart", event => { event.dataTransfer.setData("text/plain", piece.dataset.piece); event.dataTransfer.effectAllowed = "move"; piece.classList.add("dragging"); });
+    piece.addEventListener("dragend", () => piece.classList.remove("dragging"));
+  });
+  applyBackgrounds();
+}
+function applyBackgrounds() {
+  if (!app.layout) return;
+  const sceneW = Math.ceil(app.layout.width * app.scale), sceneH = Math.ceil(app.layout.height * app.scale);
+  $$(".piece-back").forEach(back => {
+    back.style.backgroundSize = `${sceneW}px ${sceneH}px`;
+    back.style.backgroundPosition = `${-Math.round(Number(back.dataset.x) * app.scale)}px ${-Math.round(Number(back.dataset.y) * app.scale)}px`;
+  });
+}
+function updateProgress() {
+  const total = app.scopeNodes.length; const count = getPlaced().size;
+  $("#boardProgress").textContent = `${count} / ${total} 已归位`;
+  $("#pieceCount").textContent = Math.max(0, total - count);
+  $("#trayRemaining").textContent = `尚有 ${Math.max(0, total - count)} 块待归位`;
+  if (total && count === total && !app._completionShown) {
+    app._completionShown = true;
+    setTimeout(() => toast("整幅知识树已复原。你也可以去知识库查看细节。"), 320);
+  }
+  if (count < total) app._completionShown = false;
+}
+function placePiece(pieceId, slotId) {
+  const tile = app.scopeNodes.find(node => node.id === pieceId);
+  if (!tile || getPlaced().has(pieceId)) return;
+  if (pieceId !== slotId) {
+    app.activePiece = null;
+    renderPieces(); renderBoard();
+    toast("这个位置不太对，再想一想。");
+    return;
+  }
+  getPlaced().add(pieceId);
+  app.orders[app.scopeId] = (app.orders[app.scopeId] || []).filter(id => id !== pieceId);
+  app.activePiece = null;
+  save(); renderBoard(); renderPieces(); updateProgress();
+  toast("放好了。继续还原这棵知识树。");
+}
+function resetPuzzle() {
+  app.placements.set(app.scopeId, new Set());
+  app.orders[app.scopeId] = shuffled(app.scopeNodes.map(node => node.id));
+  app.activePiece = null; app._completionShown = false; save(); renderPuzzle(); toast("这一幅拼图已重新打乱。");
+}
+function renderLibrary() {
+  const query = $("#librarySearch").value.trim().toLocaleLowerCase();
+  const nodes = allNodes();
+  $("#knowledgeStats").innerHTML = `<span><strong>${nodes.length - 1}</strong> 个关键词</span><span><strong>${app.tree.children.length}</strong> 个学习章节</span><span>支持本机编辑</span>`;
+  if (query) {
+    const results = nodes.filter(node => [node.keyword, node.detail, node.example, node.code].join(" ").toLocaleLowerCase().includes(query)).slice(0, 80);
+    $("#searchHint").textContent = `找到 ${results.length}${results.length === 80 ? "+" : ""} 条相关内容`;
+    $("#libraryTree").innerHTML = results.length ? `<div class="search-results">${results.map(node => {
+      const path = (getPath(node.id) || []).map(item => item.keyword).join(" › ");
+      const snippet = node.detail || node.example || node.code;
+      return `<button class="search-result" data-knowledge="${esc(node.id)}"><strong>${esc(node.keyword)}</strong><small>${esc(path)}${snippet ? ` · ${esc(snippet)}` : ""}</small></button>`;
+    }).join("")}</div>` : '<div class="piece-grid-empty">没有找到相关知识点。</div>';
+  } else {
+    $("#searchHint").textContent = "试试「列表」「异常」「切片」";
+    $("#libraryTree").innerHTML = app.tree.children.map(chapter => renderBranch(chapter, 0)).join("");
+  }
+  $$("[data-knowledge]", $("#libraryTree")).forEach(button => button.addEventListener("click", () => showKnowledge(button.dataset.knowledge)));
+  if (app.selectedKnowledgeId && Core.findNode(app.tree, app.selectedKnowledgeId)) showKnowledge(app.selectedKnowledgeId, false);
+}
+function renderBranch(node, depth) {
+  const kids = node.children || [];
+  if (!kids.length) return `<button class="library-keyword" data-knowledge="${esc(node.id)}">${esc(node.keyword)}</button>`;
+  const open = depth < 1 ? " open" : "";
+  return `<details class="library-branch"${open}><summary data-knowledge="${esc(node.id)}" aria-label="查看知识点：${esc(node.keyword)}">${esc(node.keyword)}</summary><div class="library-children">${kids.map(child => renderBranch(child, depth + 1)).join("")}</div></details>`;
+}
+function showKnowledge(id, scroll = true) {
+  const node = Core.findNode(app.tree, id); if (!node) return;
+  app.selectedKnowledgeId = id;
+  const path = getPath(id) || [node];
+  const parent = path.length > 1 ? path[path.length - 2] : null;
+  const crumb = path.slice(0, -1).map(item => `<span>${esc(item.keyword)}</span>`).join("");
+  const nodeCount = node.children.length ? `${node.children.length} 个下级知识点` : "知识要点";
+  $("#knowledgeDetail").innerHTML = `<article class="knowledge-article">
+    <div class="breadcrumbs">${crumb}</div>
+    <div class="article-kicker">${nodeCount.toUpperCase()}</div>
+    <h2>${esc(node.keyword)}</h2>
+    <div class="article-detail">${node.detail ? esc(node.detail).replace(/\n/g, "<br>") : "还没有填写详细解释。点击编辑，补充这个关键词的含义。"}</div>
+    ${node.example ? `<section class="article-section"><h3>EXAMPLE · 例子</h3><div class="example-box">${esc(node.example)}</div></section>` : ""}
+    ${node.code ? `<section class="article-section"><h3>CODE · 代码示例</h3><pre class="code-box"><code>${esc(node.code)}</code></pre></section>` : ""}
+    <div class="article-actions"><button class="button subtle" id="editSelected">编辑知识点</button><button class="button subtle" id="addChildSelected">＋ 添加下级知识点</button>${parent && node.children.length ? `<button class="button subtle" id="startThisBranch">用此分支拼图</button>` : ""}</div>
+  </article>`;
+  $$("[data-knowledge]", $("#libraryTree")).forEach(button => button.classList.toggle("active", button.dataset.knowledge === id));
+  const edit = $("#editSelected"); if (edit) edit.addEventListener("click", () => openEditor(id));
+  const add = $("#addChildSelected"); if (add) add.addEventListener("click", () => openEditor(null, id));
+  const start = $("#startThisBranch"); if (start) start.addEventListener("click", () => { setView("puzzle"); selectScope(id); $("#puzzleView").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  if (scroll) $("#knowledgeDetail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function openEditor(nodeId = null, parentId = null) {
+  const dialog = $("#editDialog");
+  app.editNodeId = nodeId; app.editParentId = parentId || (nodeId ? parentOf(nodeId)?.id : app.selectedKnowledgeId || app.tree.id);
+  const node = nodeId ? Core.findNode(app.tree, nodeId) : null;
+  $("#dialogTitle").textContent = node ? "编辑知识点" : "添加知识点";
+  $("#fieldKeyword").value = node?.keyword || "";
+  $("#fieldDetail").value = node?.detail || "";
+  $("#fieldExample").value = node?.example || "";
+  $("#fieldCode").value = node?.code || "";
+  $("#btnDeleteNode").hidden = !node || node === app.tree;
+  dialog.showModal();
+}
+function saveEditor() {
+  const keyword = $("#fieldKeyword").value.trim();
+  if (!keyword) { toast("请先填写关键词。"); return; }
+  const values = { keyword, detail: $("#fieldDetail").value.trim(), example: $("#fieldExample").value.trim(), code: $("#fieldCode").value.trim() };
+  if (app.editNodeId) Object.assign(Core.findNode(app.tree, app.editNodeId), values);
+  else {
+    const parent = Core.findNode(app.tree, app.editParentId) || app.tree;
+    parent.children.push({ id: makeId(), ...values, children: [] });
+  }
+  save(); $("#editDialog").close(); renderPuzzle(); renderLibrary();
+  toast(app.editNodeId ? "知识点已更新。" : "知识点已添加到框架。");
+}
+function deleteEdited() {
+  if (!app.editNodeId) return;
+  const parent = parentOf(app.editNodeId);
+  const node = Core.findNode(app.tree, app.editNodeId);
+  if (!parent || !node || !confirm(`删除“${node.keyword}”及其下级知识点？`)) return;
+  const removed = new Set(Core.flattenTree(node, true).map(item => item.id));
+  parent.children = parent.children.filter(item => item.id !== app.editNodeId);
+  if (removed.has(app.scopeId)) {
+    let nextScope = parent;
+    while (nextScope && nextScope !== app.tree && nextScope.children.length === 0) nextScope = parentOf(nextScope.id);
+    app.scopeId = nextScope && nextScope !== app.tree ? nextScope.id : "all";
+  }
+  for (const placed of app.placements.values()) removed.forEach(id => placed.delete(id));
+  Object.values(app.orders).forEach(order => { for (let i = order.length - 1; i >= 0; i--) if (removed.has(order[i])) order.splice(i, 1); });
+  app.selectedKnowledgeId = null; save(); $("#editDialog").close(); renderPuzzle(); renderLibrary();
+  $("#knowledgeDetail").innerHTML = '<div class="detail-welcome"><div class="welcome-icon">⌕</div><span class="section-kicker">KNOWLEDGE UPDATED</span><h2>知识点已移除。</h2><p>框架和本机拼图进度已同步更新。</p></div>';
+  toast("知识点已删除。");
+}
+function exportFramework() {
+  const blob = new Blob([JSON.stringify({ type: "zhixu-framework", version: 1, exportedAt: new Date().toISOString(), framework: app.tree }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = "python-knowledge-framework.json"; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function importFramework(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      let tree;
+      if (data.questions && Array.isArray(data.questions)) {
+        tree = { id: makeId(), keyword: data.title || "导入的问答", detail: "从问答 JSON 导入", example: "", code: "", children: data.questions.map((item, i) => ({ id: makeId(), keyword: item.question || `知识点 ${i + 1}`, detail: item.answer || "", example: "", code: "", children: [] })) };
+      } else tree = Core.normalizeTree(data);
+      app.tree = tree; app.placements.clear(); app.orders = {}; app.scopeId = "all"; app.selectedKnowledgeId = null;
+      save(); renderPuzzle(); renderLibrary(); toast("知识框架已导入。");
+    } catch (error) { toast(error.message || "文件格式无法识别。"); }
+    $("#fileInput").value = "";
+  };
+  reader.onerror = () => toast("无法读取这个文件。");
+  reader.readAsText(file);
+}
+function centerBoardOnScopeRoot() {
+  const box = $("#boardScroll");
+  const root = app.layout.positions.get(app.scopeRoot.id);
+  if (!root) return;
+  box.scrollLeft = Math.max(0, root.x * app.scale - box.clientWidth / 2);
+  box.scrollTop = 0;
+}
+function selectScope(scopeId) {
+  app.scopeId = scopeId; app.activePiece = null; app.landscapeVisible = false; app._completionShown = false; app.scale = .78;
+  $("#boardScroll").classList.remove("landscape-mode"); $("#btnLandscape").textContent = "翻看风景背面";
+  save(); renderPuzzle(); centerBoardOnScopeRoot();
+}
+function wireEvents() {
+  $$(".nav-item").forEach(button => button.addEventListener("click", () => setView(button.dataset.view)));
+  $("#scopeSelect").addEventListener("change", event => selectScope(event.target.value));
+  $("#btnResetPuzzle").addEventListener("click", resetPuzzle);
+  $("#btnShuffle").addEventListener("click", () => { app.orders[app.scopeId] = shuffled((app.orders[app.scopeId] || []).filter(id => !getPlaced().has(id))); app.activePiece = null; save(); renderPieces(); toast("待拼关键词已重新打乱。"); });
+  $("#pieceSearch").addEventListener("input", renderPieces);
+  $("#btnFlipPieces").addEventListener("click", () => { app.flipped = !app.flipped; $("#treeCanvas").classList.toggle("show-landscape", app.flipped); $("#btnFlipPieces").textContent = app.flipped ? "翻回关键词正面" : "翻看拼块背面"; renderPieces(); });
+  $("#btnLandscape").addEventListener("click", () => { app.landscapeVisible = !app.landscapeVisible; $("#boardScroll").classList.toggle("landscape-mode", app.landscapeVisible); $("#btnLandscape").textContent = app.landscapeVisible ? "翻回知识树" : "翻看风景背面"; });
+  $("#zoomIn").addEventListener("click", () => zoom(.12)); $("#zoomOut").addEventListener("click", () => zoom(-.12));
+  $("#zoomFit").addEventListener("click", () => { const box = $("#boardScroll"); app.scale = Math.max(.01, Math.min(1.2, Math.min((box.clientWidth - 30) / app.layout.width, (box.clientHeight - 30) / app.layout.height))); renderBoard(); });
+  $("#btnImport").addEventListener("click", () => $("#fileInput").click());
+  $("#fileInput").addEventListener("change", event => { const file = event.target.files?.[0]; if (file) importFramework(file); });
+  $("#btnExport").addEventListener("click", exportFramework);
+  $("#btnAddRoot").addEventListener("click", () => { setView("library"); openEditor(null, app.tree.id); });
+  $("#btnAddKnowledge").addEventListener("click", () => openEditor(null, app.selectedKnowledgeId || app.tree.id));
+  $("#librarySearch").addEventListener("input", renderLibrary);
+  $("#editForm").addEventListener("submit", event => { event.preventDefault(); saveEditor(); });
+  $("#btnSaveNode").addEventListener("click", event => { event.preventDefault(); saveEditor(); });
+  $("#btnDeleteNode").addEventListener("click", deleteEdited);
+}
+function zoom(delta) { app.scale = Math.max(.01, Math.min(1.6, app.scale + delta)); renderBoard(); }
+function boot() {
+  if (!load()) app.tree = Core.normalizeTree(window.PYTHON_FRAMEWORK);
+  wireEvents(); renderPuzzle(); centerBoardOnScopeRoot(); renderLibrary();
+  window.addEventListener("resize", () => { if (app.view === "puzzle") renderBoard(); });
+}
+boot();
+
+
+
+</script>
+  <!-- Single-file edition: offline Service Worker is not needed for a hosted page. -->
+</body>
+</html>
+
